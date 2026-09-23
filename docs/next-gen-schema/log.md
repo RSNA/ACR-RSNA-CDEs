@@ -2,7 +2,22 @@
 
 Change history for the next-gen schema bundle, newest first. Decisions are recorded in [10](10-decision-record-2026-09-02.md); this log records what changed in the bundle and when.
 
+## 2026-09-23
+
+**Handoff refresh** for a context starting on examples: a "State on 23 September" block at the top of 06 §1 (the dispositions in one paragraph, the documents lagging the record on purpose, the published note, the open question of where examples are authored, the first examples); the part-solid nodule plan marked superseded in part by S55 to S61; the to-do tidied. The synonyms Patient Context and Foundation Context recorded (S68).
+
+## 2026-09-16
+
+- Added a [sanitized reviewer-response summary](../../notes/reviewer-reconciliation-response-2026-09-16.md), distinguishing reported refactor behavior, intended semantics, and open design work.
+- Updated the reconciliation process and agenda pointers against owner dispositions S53–S58: interim anatomy-overlay integration remains to confirm; several former conflicts now need bounded confirmation. Generated JSON is explicitly not a vetted reviewer contract. No model implementation or joint decisions changed in this pass.
+
+## 2026-09-16
+
+**Dispositions** S53 to S67 recorded from the owner's one-at-a-time review of the eleven places his positions contravened the reviewer's foundation; the reconciliation process gains its dispositions table. **Note to the reviewer** drafted with the Codex agent in three review rounds, kept as `docs/plans/2026-09-16-note-to-reviewer.md`, and published as a page at https://oidm-public.t3.tigrisbucket.io/cde-next-gen/2026-09-16-note-on-draft-boundaries.html at the owner's request.
+
 ## 2026-09-15
+
+**Provenance** row added for the reviewer's draft-boundaries files, placed in the bundle under `draft-boundaries/` as her directory and treated by the checker as an external subtree like `alpha/` (S52 widened); the reconciliation process built on them is a plan, `docs/plans/2026-09-15-reconciliation-process.md`.
 
 **Merge** of `origin/next-gen-2026`, the reviewer's six "next-gen alpha first pass" commits (10 to 14 September), all under `alpha/`; no file was touched on both sides. The checker treats `alpha/` as an external subtree from this point (10 S52): denylist and link checks apply, OKF frontmatter and index-coverage rules do not. Her evaluation index links to a missing `2026-09-13.md`, reported as a warning for her attention.
 

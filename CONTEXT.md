@@ -31,6 +31,12 @@ A distinct definition of an assessment system whose descriptive dimensions are o
 **AnatomicLocation**:
 An anatomical reference identified by its RadLex identity, with temporary sided-variant exceptions governed by the anatomy track. It can bind directly to DataElements and Measurements describing that anatomy without requiring a FindingClass.
 
+**Patient Context / Patient Graph**:
+The report or observation plane: the Observations of one report and their relationships. Synonyms by the owner's ruling of 22 September 2026 (S68).
+
+**Foundation Context / Foundation Graph**:
+The definition plane: the finding classes, diagnoses, data elements, measurements, anatomy, and their relationships. Synonyms by the same ruling.
+
 **Component-of scope**:
 The finding classes a component class belongs inside, stated on the component class; satisfied by those classes or any of their subtypes, checked by walking up the container's classification. A class with a component-of scope is never reported on its own. Owner's term, 13 September 2026 (S33).
 

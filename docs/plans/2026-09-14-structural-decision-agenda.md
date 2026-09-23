@@ -2,6 +2,8 @@
 
 Status: active — owner working positions and proposals recorded; none should be presented as settled integration agreements. One question at a time.
 
+**16 September update:** use the [reconciliation process's current-status table](2026-09-15-reconciliation-process.md#3-current-status-and-historical-claim-level-diff) and [new reply summary](../../notes/reviewer-reconciliation-response-2026-09-16.md) before presenting any older alternative below. S55–S58 move the owner's positions on inheritance, defining-value subtypes, finding/diagnosis taxonomy, and components. These dispositions await joint confirmation; the historical agenda is not the current question queue.
+
 ## Scope
 
 Use the reviewer's implementation approach as the foundation. Resolve structural choices through discussion with the owner, keeping clinical content and presentation separate. The earlier implementation snapshot remains on hold; the comparison is a question inventory, not evidence of the refactor's current behavior.

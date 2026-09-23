@@ -36,7 +36,7 @@ except ImportError:
 # ---------------------------------------------------------------- collect files
 RESERVED = {"index.md", "log.md"}          # OKF §3: reserved filenames, not concept documents
 md_files = ["index.md"] + sorted(f for d in BUNDLE_DIRS for f in glob.glob(os.path.join(d, "**", "*.md"), recursive=True))
-EXTERNAL_DIRS = ["docs/next-gen-schema/alpha/"]   # the reviewer's subtree (10 S52): leak and link checks only, no OKF rules
+EXTERNAL_DIRS = ["docs/next-gen-schema/alpha/", "docs/next-gen-schema/draft-boundaries/"]   # the reviewer's subtree (10 S52): leak and link checks only, no OKF rules
 external = {f for f in md_files if any(f.startswith(x) for x in EXTERNAL_DIRS)}
 concepts = [f for f in md_files if os.path.basename(f) not in RESERVED and f not in external]
 indexes  = [f for f in md_files if os.path.basename(f) == "index.md"]

@@ -25,13 +25,15 @@
 
 ## Part 2: conceptual (getting on the same page)
 
+**Current route, 16 September:** follow the [reconciliation process](2026-09-15-reconciliation-process.md), including its current-status table and S54's one-claim-at-a-time owner dispositions. The [new reviewer reply](../../notes/reviewer-reconciliation-response-2026-09-16.md) and S55–S58 supersede several original alternatives below. Part 1 records the earlier git plan; this update authorizes no further git operation or publication.
+
 The owner has already ruled that the reviewer's implementation approach is the foundation (S38) and that nothing in the comparison is settled by our own discussion alone (S49). So the conceptual merge is a sequence of joint decisions, not a rewrite of either side.
 
 1. **The working session.** Use the published agenda (anatomy axis first; apparent active conflicts; improvement proposals; remaining open questions) and the sixteen structural dossiers in 12, in the order 12 §7 recommends. Each dossier ends with a question; each answer becomes a decision-record row.
 2. **A provenance mark for joint decisions.** Add **AGREED WITH REVIEWER** (date, source) to the marks in 10, so that rows settled in the session are distinguishable from the owner's unilateral rulings and from Claude's defaults.
-3. **Anatomy first.** Confirm with her the overlay ruling (S37), hand over the derived structure-type layer (to-do 11) and the node request list (04), and agree the edge names for is-a and part-of (to-do 5).
+3. **Anatomy first.** Convey the interim overlay requirement (S53): she reports native-only consumption and offers an overlay design if required. Compare requested tissue/structure coverage with the refactor and overlay before adding a derived layer. Keep upstream gaps and application relationship expectations in separate external lists; agree how overlay predicates coexist with unmodified native relationships.
 4. **One canonical form.** Her Python specification generates JSON and OWL; our canonical JSON Lines graph generates the mats, trees, and report pictures. Decide which is the source and which is derived, then convert the other: our two worked families and three report examples expressed in her specification, or her specification emitting our JSON Lines. The libraries plan waits on this.
-5. **Reconcile the decision record with her SHAPE and MECHANISMS documents** row by row: where they agree, cite both; where they differ, the dossier question applies; where she has something we lack (her probes, her authoring lint), adopt it.
+5. **Reconcile the decision record with her SHAPE and MECHANISMS documents and later replies** claim by claim: where they agree, cite both and obtain explicit assent; where they differ, obtain the owner's disposition under S54; where she has something we lack (her probes, her authoring lint), evaluate it within the foundation rather than silently adopting its semantics.
 6. **Build the punch-list examples in the agreed form**, starting with the four nodule classes and the part-solid component, each one a test of the merged model and an entry in the book of report patterns.
 7. **One public face.** Decide what the published site shows once both sides are merged: our documents and pictures, her generated documentation, or both under one index.
 

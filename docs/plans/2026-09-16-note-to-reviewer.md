@@ -1,0 +1,82 @@
+# Note on the draft boundaries and your reply
+
+*16 September 2026. From the CDE side, for discussion; nothing here is settled until we agree.*
+
+Hi —
+
+Thank you for the draft boundaries and for your long reply to the integration comparison. I went through both against everything I have said so far, one disagreement at a time, and tried to tell where I was pushing from a clinician's experience of this domain and where from habit. Nothing below is settled until you agree; this is where I stand.
+
+## 1. Where I am going with your approach
+
+**1. Inheritance between finding classes.**
+*What you wrote:* `01-finding-class.md`, "Carries": "A subtype carries every element and every edge the parent declares. It can add elements of its own, and it can narrow the values of an inherited element. It cannot drop an inherited element." Your reply says this is about finding-class-to-finding-class subtyping and asks for counterexamples before any weaker form.
+*Where I was:* the opposite: a subtype inherits nothing and states its own elements, anatomic scope, and modalities.
+*Where I am now:* I accept your rule. One operational concern: these definitions will be under active development, and someone will change a parent class without appreciating how many subtypes the change reaches, so I want the authoring tools to show that reach before a change is saved. Classification itself is unchanged: a left kidney is still a kidney and still satisfies a finding scoped to "kidney"; that is a walk up the hierarchy, not inheritance of a definition.
+
+**2. A named subtype defined by a value of its parent's element.**
+*What you wrote:* the binding rule in `00-purpose-and-method.md`: "A part-solid pulmonary nodule is a pulmonary nodule whose attenuation is constrained to part-solid, and nothing about it is written twice. The axis stays on the parent." Your reply: "that value's element is omitted from the subtype's presented choices through a value-constraint mechanism marked as defining, even though the element itself is inherited."
+*Where I was:* that there should be four separate classes with no such element on any of them.
+*Where I am now:* your way is right. To be concrete about the classes: the parent is "pulmonary nodule", which is what a report means when it does not say the composition; its three defined subtypes are "solid pulmonary nodule", "part-solid pulmonary nodule", and "ground-glass pulmonary nodule", each fixing one value of the parent's element. On the element itself: you call it attenuation on the pulmonary nodule, and your data element file keeps "solid attenuation" apart from "solid composition", which in your alpha is the thyroid element. I have been calling the nodule's axis "composition"; the name can wait, the mechanism is yours.
+
+**3. A diagnosis as a subtype of a finding.**
+*What you wrote:* `02-diagnosis.md`, "Identity": "A diagnosis is never a subtype of a finding. Where a diagnosis cannot occur without a finding, the manifestation edge carries obligate typicality instead." Your reply adds that diagnosis-to-diagnosis taxonomy is reasonable but not yet implemented, and that you would more than likely agree with not having automatic propagation across a finding-to-diagnosis crossing.
+*Where I was:* that a radiologist calls empyema a kind of pleural effusion, and our working graph has six diagnoses under the pleural effusion finding.
+*Where I am now:* I accept it, and I had been missing what makes it workable. Terms that name a family, such as "renal lesion" or "pleural effusion", should exist twice: once as a finding class and once as a distinct, related diagnosis, joined by the manifestation edge. That is your collision rule applied to the family terms. Sub-diagnoses (renal abscess, empyema) then sit under the diagnosis; sub-finding types under the finding class.
+
+**4. Two component relationships.**
+*What you wrote:* `09-boundary-tables.md`, "Subtype and component": "Two component edges, not one. A part-solid nodule has a solid component by definition, so the whole must have the part. A mural nodule occurs only in a complex cyst, and the cyst does not have one by definition."
+*Where I was:* one relationship with a count, plus a separate statement on the component of which findings it may belong inside.
+*Where I am now:* two edges, as you have them. A question and a small proposal under A below.
+
+**5. An element whose only values are "present" and "absent".**
+*What you wrote:* `03-data-element.md`, "Disqualifiers": "The only values are present and absent. What is being asserted belongs in the graph as a finding or a diagnosis, and its presence is then carried by the presence element that every finding already has."
+*Where I was:* that this was a warning sign that could sometimes be tolerated.
+*Where I am now:* your rule, stated more broadly. Anything that is present or absent about a finding, as opposed to a quality or a measurement of it, is either an associated finding or a component finding. Presence is the special case of "how many of X are there": one X is an associated finding of X; several are an associated finding of "multiple X", which carries the count.
+
+**6. Describing normal anatomy.**
+*What you wrote:* `05-measurement.md`, "Carries": "A measurement describing a normal structure carries a scope and no owning finding. Hanging elements off anatomy nodes would reach the same result and was refused, because it makes the descriptor set of a structure depend on a concept the model does not govern."
+*Where I was:* the edge on the anatomy: "kidney has element length", written on the kidney node.
+*Where I am now:* your form. The measurements and elements for normal structures are created in our repository and point at the RadLex anatomy node; nothing is written on the RadLex node. On governance, my expectation is that keeping the two efforts in step is manageable, since RSNA runs both and I sit at the crux of both; if you see a case where that is not enough, I want to hear it. Your experiment with an element's scope having to fall within its finding's scope is under "Open" below.
+
+**7. Single-select or multi-select.**
+*What you wrote:* `03-data-element.md`, "Identity": "Cardinality is intrinsic to the element and is not set at the point of use, because no case in the corpus shows one element behaving as single-select on one finding and multi-select on another." Your reply asks for a genuine case.
+*Where I was:* a default on the element with an override on the binding.
+*Where I am now:* I have no such case, so the override is shelved. If one appears, it would be an addition to the definition of the binding edge.
+
+**8. Narrowing a shared element's values for one class.**
+*What you wrote:* `03-data-element.md`, "Carries": "Narrowing is advisory in the alpha, emitted as an annotation and an authoring check and not as an axiom. A narrow list names an element the class actually carries, and never reduces that element to a single value."
+*Where I was:* that narrowing should be a hard restriction.
+*Where I am now:* an annotation, enforcement left to tooling, never down to one value (one value is a subtype's defining condition, item 2). Proposal C below, with the example you asked for.
+
+## 2. Proposals
+
+**A. A count on the "whole must have the part" edge.** Your two edges say the whole must have the part, or the part occurs only in the whole, but not how many parts. I propose the first edge can carry a minimum. I admit the only case I have is yours, part-solid nodule to solid component, where the minimum is one and the edge already says that; so my question is whether a count field is worth reserving now or should wait for a case with a minimum above one. Separately, on the second edge: is "the part occurs only in that whole" satisfied by subtypes of the whole? If mural nodule points at "renal cyst", is a mural nodule inside a "complex renal cyst" legal, or must the edge point at complex renal cyst itself?
+
+**B. Measurements as a taxonomy.** `05-measurement.md` says a measurement is its method, and "there is no generic parent and no subtype hierarchy among measurements. A parent carrying no method would carry no content." Your reply gives the case that troubles me too: a nodule diameter whose method, mean of two axes or largest axis, is unstated, with nothing in the report to resolve it. That is not rare; "5 mm pulmonary nodule" is by far the most common assertion we have to represent. My proposal: each family of quantity (single spatial dimension; two- and three-dimensional) has a top node whose method is "not otherwise specified", carrying the quantity kind and the units, which is real content; below it sit the specific measurements that fix a method (mean of two axes by the Fleischner convention; longest axis on any plane; pole-to-pole kidney length), possibly with further subtypes. A finding class binds the family top and may recommend a specific method. A report that states the method reaches the specific measurement; one that does not stays at the top. And a rule I feel strongly about: the class's recommended convention is never assumed for a value that did not state it. In theory a "5 mm nodule" was measured the correct way, the average of two perpendicular diameters; in reality that assumption is unwarranted. This is your own underspecification rule, "leaving an attribute unanswered leaves its subject true and less specific", applied to measurements.
+
+**C. A strength on a narrowing.** Keep it an annotation, but let the author shade it from "hint" toward "absolute restriction", so tooling knows how hard to enforce it. You list a per-narrowing hard/soft flag as undecided; my question is whether two values are enough or a graded strength is worth having. The example you asked for: one candidate from our graph, for you to react to: our "distribution" element, whose full value set is focal, multifocal, diffuse; a class such as renal cortical scarring would narrow it to focal and multifocal. I will check the clinical premise before we rely on it.
+
+**D. Two more things a binding edge should carry.** Your data element file says "Published elements do not move to accommodate new findings," and your model narrows permitted values and never widens them. I want to propose two exceptions at the point of use, without changing the shared element: the binding may add a permitted value for that use, and it may give context-specific wording for values. A hypothetical for the first, to show the operation rather than prove the need: the severity element (yours has the same four values, minimal, mild, moderate, severe, marked unvalidated) and a class that needs "mild-to-moderate" as a reportable value without every class that uses severity getting it. I will bring a case for the second. Open question, since we both hold that a value belongs to exactly one element: how is an added-at-use value identified, and is adding one an annotation like a narrowing, or a change to the element?
+
+**E. Deriving body region, with two conditions.** `06-anatomic-location.md`, "Scope": "The model does not author a separate IN_REGION edge." I had body region stated on every class. I now prefer deriving it from the anatomic scope, on two conditions. First, the scope language must be able to say a kind of structure within a region, "abdominal arteries", "pelvic veins", "shoulder muscles", so region can be derived from such scopes. Second, a structure type or tissue type that occurs only in particular regions must carry that region in its own definition. Until both hold, region stays authored wherever it cannot be derived.
+
+**F. Nodule and mass as siblings, with a progression edge.** `09-boundary-tables.md`, "Class and value": "Size is never the distinguishing feature. Class membership following a measured value means a lesion followed over time changes class with no author present." I agree size must not silently move a lesion between classes. Clinically, though, nodule and mass are different things, with different follow-up and different differentials, and reports name them differently. So: sibling classes, neither a subtype of the other, each with its size range recorded as a measurement boundary, which `01-finding-class.md` allows, joined by a "may progress to" edge meaning the same entity in a later state. A lesion that crosses 30 mm is then re-reported as a mass by the radiologist. Your diagnosis file already uses that edge between diagnoses and leaves identity-preserving progression undecided; I am proposing two extensions, its use between findings and the identity-preserving reading. Does the sibling form meet your concern about a class changing with no author present, and are you open to both extensions?
+
+## 3. Anatomy, in the short term
+
+Your reply says the refactor consumes native RadLex directly and that "If consuming the JSON as overlay in the meantime is a must, I can look into a design for it." It is a must: please consume the file now. The file is the anatomic locations JSON I pointed you to, the one behind the published `anatomic-locations` Python package, which is the working state of the RadLex anatomy track. In the short term, use its compound sided ids (`RID1363_RID5825` for the right pleural space) as they are, and take the relations its fields imply, contained-by, part-of, left, right, and unsided, as the predicates. When RadLex mints the real ids and incorporates the relations, we back-patch. We keep a running list of specific nodes to request from the anatomy track (lung parenchyma; the perirenal space and its sided forms; the pericardial and subarachnoid spaces; real ids for the compound variants), separately from what your refactor already reads from native RadLex, and we owe each other the working session on the planned anatomy changes.
+
+## 4. Open, and things you asked for
+
+- **Which uses of subtyping I intend:** three taxonomies: finding classes, diagnoses, and, if B is accepted, measurements. I have committed to your inheritance rule only for finding classes. Which rules belong to the other two?
+- **Your descriptor-scope experiment:** the case to test is carotid stenosis, where the measurement is taken at the narrowing but referenced to a normal segment further along the vessel. Does a separately identified landmark role fall outside your rule, or change it?
+- **Assessment schemes:** your two examples, a modifier about another finding in the exam and one about prior disease in the patient, are exactly the subject problem, and I agree a relationship from the category to the finding's elements alone may not carry it. Parked for a focused discussion of those two cases.
+- **Modality:** agreed that an omitted modality means no information, not "all modalities".
+- **Consumption.** You asked whether vendors consume the graph directly or only compiled JSON. The intent is both: a graph form, which I expect to be OWL, and a JSON form. So nothing may be resolved only in the authoring layer; whatever the graph says must be explicit in it. The generated JSON being unvetted is understood. The nearest thing we have to a consumer contract is one worked report, quoted here in part: "Left kidney demonstrated striated nephrogram, mild hydronephrosis, and perinephric stranding, consistent with pyelonephritis. No associated abscess." (the example continues with "Right kidney is unremarkable"), drawn as two layers: the report's observations on top, each pointing at the finding class, the anatomic location, and the element values it uses; the definitions below. It shows what a consumer must retain: https://oidm-public.t3.tigrisbucket.io/cde-schema/next-gen-schema/examples/pyelonephritis-report.html
+- **Where agreed examples are authored.** Two forms exist: your Python specification, from which your JSON and OWL are generated, and the graph our pictures are generated from, kept as JSON Lines, one node or edge per line, here: https://github.com/RSNA/ACR-RSNA-CDEs/tree/next-gen-2026/docs/next-gen-schema/graph. One should be authored and the other generated. Undecided, and I would like your view.
+
+## 5. Next
+
+The first joint examples: the four nodule classes with the part-solid nodule's solid component, then renal cyst with simple and complex subtypes and the mural nodule. Each becomes an entry in what we are calling a book of report patterns: for each pattern, a report sentence, the two-layer picture, and the definitions it needs.
+
+— T

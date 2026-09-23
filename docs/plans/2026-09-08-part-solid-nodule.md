@@ -1,6 +1,6 @@
 # Plan: the part-solid pulmonary nodule with a solid component
 
-**Written:** 2026-09-08 by Claude, from the bundle as it stands and the [viewer review](../../notes/viewer-review-2026-09-08.md) of the same day. **Status:** proposed; nothing below is done. **Executor:** to be assigned by the owner. **Owner approves each commit; do not commit.** Queue item 1 of [06 §4](../next-gen-schema/06-next-steps.md).
+**Written:** 2026-09-08 by Claude, from the bundle as it stands and the [viewer review](../../notes/viewer-review-2026-09-08.md) of the same day. **Status:** proposed; nothing below is done. **Superseded in part on 2026-09-16** by the owner's dispositions in the reconciliation with the reviewer: inheritance is accepted (S55), so subtypes no longer state their own scope and metadata; the composition element stays on the parent and the subtypes are computed from a fixed value (S56); two component edges, with a proposed minimum count, replace the one-relationship form (S58); measurements form a taxonomy and the class's convention is never assumed for "14 mm" (S60, S61). Rewrite Phase 1 and Phase 2 against those rows before executing; the sentence, the anatomy walk, and the picture goals stand. **Executor:** to be assigned by the owner. **Owner approves each commit; do not commit.** Queue item 1 of [06 §4](../next-gen-schema/06-next-steps.md).
 
 ## Goal
 
