@@ -33,12 +33,16 @@ Gaps found in the anatomic locations data while checking whether the anatomy sub
 | No is-a / type relation over locations | 2026-09-13 | **Open; the major shortcoming.** A first layer can be derived from RadLex 4.3's own is-a hierarchy, which covers all 1,910 plain-id nodes (to-do item 11) |
 | Structure-type nodes absent: `tendon`, `muscle`, `artery`, `ligament`, `lymph node`, and the rest | 2026-09-13 | Open. RadLex has the concepts (artery RID478, vein RID1008, tendon RID6067, muscle organ RID13196, bone organ RID13197, joint RID6122, nerve RID13189, lymph node RID13296, ligament organ RID6071, cartilage organ RID28456, anatomical space RID13217); the package defines a structure-type field but the data leaves it empty |
 | `pleural space` absent | 2026-09-13 | **Closed**: present as RID1363 with sided forms `RID1363_RID5824` and `RID1363_RID5825` |
-| `pericardial space` / `pericardial sac` absent (only `pericardium`) | 2026-09-14 | Open |
+| `pericardial space` / `pericardial sac` absent (only `pericardium`) | 2026-09-14 | Open; RadLex has `pericardial cavity` (RID1408), used provisionally by the lung staging demonstration (2026-10-15) |
+| `bronchus` absent; only `main bronchus` (RID34918) and its sided forms | 2026-10-15 | Open; raised by the lung staging demonstration (endobronchial lesion). RadLex has RID1249 |
+| `bone` absent (RadLex `bone organ`, RID13197, a structure type) | 2026-10-15 | Open; part of the structure-type gap above; needed for bone lesion and bone metastasis |
+| `upper abdomen` absent (RadLex RID29990) | 2026-10-15 | Open; raised by the lung staging demonstration ("the visualized upper abdomen") |
 | `subarachnoid space` absent | 2026-09-14 | Open |
 | `lung parenchyma` absent | 2026-09-14 | Open; raised by the reviewer on 8 September. RadLex has only the generic `parenchyma` (RID5978) |
 | `perirenal space` (RID434) and its sided forms (RID32986, RID32987) absent | 2026-09-14 | Open; the pyelonephritis example takes them from RadLex directly |
 | Compound ids for sided variants RadLex lacks (1,016 nodes, such as `RID1363_RID5825`) | 2026-09-14 | Expected to close when the RadLex track mints real ids (S37) |
 | External-code coverage is uneven | 2026-09-14 | Open. SNOMED CT on 1,782 of 2,926; 608 nodes carry no codes at all |
+| Lung segments absent (for example `anterior segment of upper lobe of right lung`, RadLex RID1308) | 2026-10-15 | Open; raised by the lung staging demonstration. RadLex has the segments; the anatomic locations data stops at the lobes |
 | `lung` is contained by `pleural space` | 2026-09-14 | Noted; anatomically odd, and any check that walks containment from a lung location will pass through it |
 
 ## Scope-family work identified 15 September (S50)

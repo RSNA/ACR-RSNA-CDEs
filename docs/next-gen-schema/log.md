@@ -2,6 +2,10 @@
 
 Change history for the next-gen schema bundle, newest first. Decisions are recorded in [10](10-decision-record-2026-09-02.md); this log records what changed in the bundle and when.
 
+## 2026-10-16
+
+**Lung cancer staging demonstration** added as [14](14-lung-staging-demonstration.md): initial imaging staging of a part-solid right upper lobe mass under AJCC 9th edition (cT2a cN2a cM0, stage IIIA), with the report, the definition pseudo-code in seven groups, and change notes sorted for the reviewer (structure and content), the anatomy track, and the result graph. The owner's decisions are S84 to S99 in [10](10-decision-record-2026-09-02.md); the anatomy requests are in [04](04-anatomy-gaps.md). A self-contained HTML version is [lung-staging-demonstration.html](lung-staging-demonstration.html). The working copy and its history stay in `docs/plans/`.
+
 ## 2026-09-24
 
 **Two-plane renderer rework** (S83): the first rewrite of `render_report.py` had lost the approved picture grammar (the owner: the dev-site pictures "don't look as good as the one(s?) on the \"deployed\" site"). The old renderer's drawing was taken as the visual specification and the new model ported into it: type sizes, card anatomy, curved labeled arrows, compact mini-cards, side-by-side anatomy and elements, validator output kept off the cards. **Figures:** a report may be drawn in parts through `examples/<slug>.figure.json`; the pyelonephritis report gains a left-kidney and a right-kidney figure, the latter the remainder-negation example for the next note to the reviewer. **Anatomy:** an explicitly labeled interim part-of bridge for the four native RadLex kidney poles, listed in [04](04-anatomy-gaps.md). All five report pictures regenerated; the book's placeholders replaced by the figures.

@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Initial imaging staging of a part-solid lung mass under AJCC 9th edition - the scenario and report, pseudo-code of the definition-graph nodes and edges the report needs (primary tumor, lymph nodes and thoracic nodal stations, pertinent negatives, the staging assessment, background findings), and change notes sorted for the reviewer, the anatomy track, and the result graph.">
+<meta name="dcterms.modified" content="2026-10-16">
+<title>Lung Cancer Staging Demonstration</title>
+<style>
+:root{--ink:#18263a;--muted:#5a6b80;--line:#d7dfea;--paper:#ffffff;--wash:#f3f6fa;--accent:#1f5fae;
+--code-bg:#f7f9fc;--res-bg:#f6f4fb;--res-line:#cfc4e8;--new:#11704a;--change:#9a5a06;--existing:#4f6077;
+--anat:#6b3fa8;--note:#5a6b80;--comment:#6c7a8c;--head:#123f7a;--key:#36506f;--rel:#a3355a;
+--report-bg:#fffdf8;--report-line:#e6dcc8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e3e9f1;--muted:#9aabbf;--line:#2c3a4d;
+--paper:#141c27;--wash:#0e141c;--accent:#7fb0f0;--code-bg:#111924;--res-bg:#191726;--res-line:#463a68;--new:#5fd09a;
+--change:#e6a94d;--existing:#9fb0c6;--anat:#c19bf2;--note:#9aabbf;--comment:#8492a5;--head:#9cc4f7;--key:#b6c7dc;
+--rel:#f08aa9;--report-bg:#1b1a16;--report-line:#3d3727;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e3e9f1;--muted:#9aabbf;--line:#2c3a4d;--paper:#141c27;--wash:#0e141c;--accent:#7fb0f0;
+--code-bg:#111924;--res-bg:#191726;--res-line:#463a68;--new:#5fd09a;--change:#e6a94d;--existing:#9fb0c6;--anat:#c19bf2;
+--note:#9aabbf;--comment:#8492a5;--head:#9cc4f7;--key:#b6c7dc;--rel:#f08aa9;--report-bg:#1b1a16;--report-line:#3d3727;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-underline-offset:3px}
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;max-width:1320px;margin:0 auto;padding:0 32px}
+header.top{max-width:1320px;margin:0 auto;padding:44px 32px 8px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:8px 0 12px;letter-spacing:-.01em}
+.lede{font-size:18px;color:var(--muted);max-width:820px;margin:0 0 8px}
+nav.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding:20px 0 40px;font-size:14px}
+nav.toc .t{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+nav.toc ol{list-style:none;margin:0;padding:0}
+nav.toc ol ol{padding-left:14px;margin:4px 0 10px;border-left:1px solid var(--line)}
+nav.toc li{margin:3px 0}
+nav.toc a{color:var(--ink);text-decoration:none;display:block;padding:2px 6px;border-radius:4px}
+nav.toc a:hover{background:var(--paper);color:var(--accent)}
+nav.toc ol ol a{color:var(--muted)}
+main{min-width:0;padding:8px 0 80px}
+main>section,.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:28px 36px;margin:0 0 24px}
+main>section>:first-child{margin-top:0}
+h2{font-size:26px;line-height:1.25;margin:4px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h3{font-size:20px;margin:34px 0 10px}
+p,li{max-width:860px}
+ul,ol{padding-left:22px}
+li{margin:6px 0}
+strong{font-weight:650}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted);margin:14px 0 0;padding:12px 14px;border:1px dashed var(--line);border-radius:8px}
+.legend b{font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+figure.code{margin:18px 0 22px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg);overflow:hidden}
+figure.code-result{background:var(--res-bg);border-color:var(--res-line)}
+figure.code figcaption{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--muted);padding:7px 14px;border-bottom:1px solid var(--line)}
+figure.code-result figcaption{border-color:var(--res-line);color:var(--anat)}
+figure.code pre{margin:0;padding:12px 14px 14px;overflow-x:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+figure.code pre:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.c-head{color:var(--head);font-weight:700}.c-key{color:var(--key)}.c-comment{color:var(--comment);font-style:italic}
+.c-rel{color:var(--rel);font-weight:600}
+.m-new{color:var(--new)}.m-change{color:var(--change)}.m-existing{color:var(--existing)}.m-anat{color:var(--anat)}.m-note{color:var(--note)}
+.report{background:var(--report-bg);border:1px solid var(--report-line);border-radius:6px;padding:26px 34px;margin:18px 0;font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:16.5px;line-height:1.6;box-shadow:0 1px 0 var(--report-line)}
+.report hr{border:0;border-top:1px solid var(--report-line);margin:18px 0}.report>hr:first-child,.report>hr:last-child{display:none}.report>hr:first-child+p{margin-top:0}
+.report p,.report li{max-width:none}
+.report .report-head{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:22px 0 4px}
+.ref{border-bottom:1px dotted var(--muted)}
+footer{color:var(--muted);font-size:13px;padding:0 0 40px}
+.theme{position:fixed;right:16px;bottom:16px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:20px;padding:6px 12px;font:13px system-ui,sans-serif;cursor:pointer}
+details.mtoc{display:none}
+@media (max-width:980px){
+ .wrap{grid-template-columns:minmax(0,1fr);padding:0 16px;gap:0}
+ header.top{padding:28px 16px 4px}
+ nav.toc.side{display:none}
+ details.mtoc{display:block;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0 16px}
+ details.mtoc summary{font-weight:600;cursor:pointer}
+ details.mtoc nav.toc{position:static;max-height:none;padding:8px 0 4px}
+ main>section,.card{padding:20px 18px;border-radius:8px}
+ .report{padding:18px 18px;font-size:15.5px}
+ figure.code pre{font-size:11.5px}
+}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}
+ nav.toc,details.mtoc,.theme{display:none!important}
+ .wrap{display:block;padding:0}
+ main>section,.card{border:0;padding:0;margin:0 0 12pt}
+ figure.code{break-inside:avoid-page}
+ figure.code pre{white-space:pre-wrap;font-size:8.5pt;overflow:visible}
+ h2,h3{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="eyebrow">Next-generation CDE schema · worked example · draft of 2026-10-16</div>
+<h1>The Lung Cancer Staging Demonstration</h1>
+<p class="lede">Initial imaging staging of a part-solid lung mass under AJCC 9th edition: the report, the definition-graph nodes and edges it needs, and the change notes. Numbers such as S93 are rows of the project's decision record, where the owner's words are quoted.</p>
+</header>
+<div class="wrap">
+<nav class="toc side" aria-label="Contents"><div class="t">Contents</div><ol><li><a href="#1-the-clinical-scenario">1. The clinical scenario</a></li><li><a href="#2-the-report-text">2. The report text</a></li><li><a href="#3-the-definitions">3. The definitions</a><ol><li><a href="#31-the-primary-tumor">3.1 The primary tumor</a></li><li><a href="#32-lung-cancer">3.2 Lung cancer</a></li><li><a href="#33-the-lymph-nodes">3.3 The lymph nodes</a></li><li><a href="#34-the-pertinent-negatives">3.4 The pertinent negatives</a></li><li><a href="#35-the-staging-assessment">3.5 The staging assessment</a></li><li><a href="#36-the-recommendations">3.6 The recommendations</a></li><li><a href="#37-the-background-findings">3.7 The background findings</a></li></ol></li><li><a href="#4-change-notes">4. Change notes</a><ol><li><a href="#41-structure-for-the-reviewer">4.1 Structure, for the reviewer</a></li><li><a href="#42-content-for-the-reviewer-to-add-to-the-provisional-graph">4.2 Content, for the reviewer to add to the provisional graph</a></li><li><a href="#43-anatomy-track-provisional-anatomy-used-here">4.3 Anatomy track (provisional anatomy used here)</a></li><li><a href="#44-result-graph-for-the-owner">4.4 Result graph, for the owner</a></li></ol></li></ol></nav>
+<main>
+<details class="mtoc"><summary>Contents</summary><nav class="toc" aria-label="Contents"><ol><li><a href="#1-the-clinical-scenario">1. The clinical scenario</a></li><li><a href="#2-the-report-text">2. The report text</a></li><li><a href="#3-the-definitions">3. The definitions</a><ol><li><a href="#31-the-primary-tumor">3.1 The primary tumor</a></li><li><a href="#32-lung-cancer">3.2 Lung cancer</a></li><li><a href="#33-the-lymph-nodes">3.3 The lymph nodes</a></li><li><a href="#34-the-pertinent-negatives">3.4 The pertinent negatives</a></li><li><a href="#35-the-staging-assessment">3.5 The staging assessment</a></li><li><a href="#36-the-recommendations">3.6 The recommendations</a></li><li><a href="#37-the-background-findings">3.7 The background findings</a></li></ol></li><li><a href="#4-change-notes">4. Change notes</a><ol><li><a href="#41-structure-for-the-reviewer">4.1 Structure, for the reviewer</a></li><li><a href="#42-content-for-the-reviewer-to-add-to-the-provisional-graph">4.2 Content, for the reviewer to add to the provisional graph</a></li><li><a href="#43-anatomy-track-provisional-anatomy-used-here">4.3 Anatomy track (provisional anatomy used here)</a></li><li><a href="#44-result-graph-for-the-owner">4.4 Result graph, for the owner</a></li></ol></li></ol></nav></details>
+<section class="intro"><p><strong>Status:</strong> Draft, 16 October 2026, for the reviewer. It enables a later presentation to stakeholders and does not make it. It has three parts: the clinical scenario and report (sections 1 and 2), pseudo-code of the definition-graph nodes and edges the report needs (section 3), and the change notes sorted by who acts on them (section 4). Every clinical detail is illustrative, invented by Claude for the demonstration; the scenario, the report, and every group of definitions were reviewed with the owner between 14 and 16 October 2026, and values and frequencies marked as Claude's remain illustrative. The owner's decisions are in the <span class="ref">decision record</span> (S84 to S99), quoted; background facts on staging come from <span class="ref">the staging references</span>; the working history is <span class="ref">the demonstration plan</span>.</p>
+<p><strong>Reading the pseudo-code.</strong> It states definitions only: nodes, edges, and values. Each block is followed by "How the report uses it", the result graph, shown for orientation only; report phrases, absent and present Observations, exception edges, and inferences live there and in section 4.4, never in the definitions.</p>
+<div class="legend" aria-label="How to read the pseudo-code">
+<span><b>Right-hand marks:</b></span>
+<span><i class="sw" style="background:var(--new)"></i>new: a proposed new definition</span>
+<span><i class="sw" style="background:var(--change)"></i>change: a proposed change to one of the reviewer's definitions</span>
+<span><i class="sw" style="background:var(--existing)"></i>existing: in the reviewer's graph, or already ours, or in the anatomy data</span>
+<span><i class="sw" style="background:var(--anat)"></i>provisional anatomy: made for this example, for the anatomy track</span>
+<span><i class="sw" style="background:var(--res-line)"></i>shaded blocks: the result graph, for orientation only</span>
+</div></section><section><h2 id="1-the-clinical-scenario">1. The clinical scenario</h2>
+<p>Accepted by the owner on 2026-10-14 ("pretty good for our purposes"; no biopsy before the CT, at the owner's wish). Revised the same day at the owner's direction to make the mass part-solid, so the example shows the component structure: predominantly solid, so T stays T2a, and found on a baseline screening CT so that its size is plausible.</p>
+<p>A 67-year-old former smoker (45 pack-years, quit five years ago) in a lung cancer screening program. The baseline low-dose screening CT showed a 4.1 cm part-solid, spiculated nodule in the right upper lobe, predominantly solid. The patient has no symptoms and is referred for a diagnostic contrast-enhanced CT of the chest, with the upper abdomen through the adrenals included as usual.</p>
+<p>The CT shows:</p>
+<ul>
+<li><strong>The primary.</strong> A part-solid, spiculated right upper lobe mass, 4.1 cm in total long axis, with a 3.4 cm solid component. It is surrounded by lung, with no pleural contact and no invasion.</li>
+<li><strong>The nodes.</strong> Two enlarged right-sided nodes, at 10R (hilar, 1.3 cm short axis) and 4R (lower paratracheal, 1.6 cm short axis). All other stations are normal in size, including 2R, 2L, 4L, 7, the left hilum, and both supraclavicular regions.</li>
+<li><strong>Pertinent negatives.</strong> No separate nodules, no effusion, no pleural nodules, no liver or adrenal lesions, no suspicious bone lesions.</li>
+<li><strong>Background.</strong> Emphysema and coronary calcification.</li>
+</ul>
+<p><strong>Assessment.</strong> A right upper lobe mass highly suspicious for primary lung cancer, presumptive clinical stage cT2a cN2a cM0, stage IIIA. T2a because the solid component, which alone sets T for a part-solid tumor, is over 3 cm and up to 4 cm; measured as a whole the mass would be T2b. N2a because 4R is the only N2 station; 10R is N1 and does not change the count.</p>
+<p><strong>Recommendations.</strong> FDG PET/CT and brain MRI to complete staging, and tissue sampling, with EBUS of 4R giving the diagnosis and the nodal stage together.</p>
+</section><section><h2 id="2-the-report-text">2. The report text</h2>
+<p>Format after a sample chest CT report of the owner's. Nodes are named by anatomic description, never by IASLC station number: "radiologists never do that" (owner, 2026-10-14). The mapping from description to station belongs to the definitions.</p>
+<div class="report">
+<hr />
+<p><strong>CT Chest With Contrast</strong></p>
+<p><strong>Date of Exam:</strong> October 9, 2026</p>
+<p><strong>Technique:</strong>
+Helical acquisition from the lung apices through the adrenal glands following intravenous administration of contrast. Images reconstructed at 1.25 mm and 5 mm, with coronal and sagittal reformats.</p>
+<p><strong>Indication:</strong>
+67-year-old male former smoker (45 pack-years) with a right upper lobe nodule on baseline lung cancer screening CT. Evaluate and stage.</p>
+<p><strong>Comparison:</strong>
+Baseline low-dose screening CT chest, September 18, 2026.</p>
+<hr />
+<p class="report-head">Findings</p>
+<p><strong>Lungs and Airways:</strong>
+A part-solid, spiculated mass in the anterior segment of the right upper lobe measures 4.1 cm in total long axis, with a solid component measuring 3.4 cm in long axis (image 58, series 4, lung window), corresponding to the nodule on the screening CT. The mass is surrounded by lung parenchyma, with no pleural contact. No separate nodules in the right upper lobe, in the other ipsilateral lobes, or in the left lung. No endobronchial lesion, atelectasis, or obstructive pneumonitis. Moderate centrilobular emphysema, upper lobe predominant. The central airways are patent.</p>
+<p><strong>Pleura:</strong>
+No pleural effusion, pleural nodularity, or pneumothorax.</p>
+<p><strong>Mediastinum and Hila:</strong>
+An enlarged right lower paratracheal lymph node measures 1.6 cm in short axis (image 41, series 3). An enlarged right hilar lymph node measures 1.3 cm in short axis (image 49, series 3). No right upper paratracheal, left paratracheal, prevascular, aortopulmonary window, subcarinal, or paraesophageal lymphadenopathy. No left hilar or supraclavicular lymphadenopathy. No mediastinal invasion. The thymus is involuted.</p>
+<p><strong>Heart and Pericardium:</strong>
+The heart is normal in size. Moderate coronary artery calcifications. No pericardial effusion.</p>
+<p><strong>Vasculature:</strong>
+The thoracic aorta is normal in caliber with mild atherosclerotic calcification. The main pulmonary artery measures 2.7 cm. No central pulmonary embolism, within the limits of a non-dedicated study.</p>
+<p><strong>Esophagus:</strong>
+Normal caliber without wall thickening.</p>
+<p><strong>Bones:</strong>
+No suspicious lytic or sclerotic lesions. Mild degenerative changes of the thoracic spine.</p>
+<p><strong>Chest Wall and Soft Tissues:</strong>
+No chest wall mass. No axillary or internal mammary lymphadenopathy.</p>
+<p><strong>Upper Abdomen:</strong>
+No focal liver lesion. The adrenal glands are normal. The visualized upper abdomen is otherwise unremarkable.</p>
+<hr />
+<p class="report-head">Impression</p>
+<ol>
+<li>
+<p><strong>4.1 cm part-solid, spiculated right upper lobe mass with a 3.4 cm solid component, highly suspicious for primary lung cancer.</strong></p>
+</li>
+<li>
+<p><strong>Enlarged right lower paratracheal and right hilar lymph nodes, suspicious for nodal metastases.</strong> No contralateral hilar, contralateral mediastinal, or supraclavicular lymphadenopathy.</p>
+</li>
+<li>
+<p>No evidence of distant metastatic disease in the chest or upper abdomen on this examination.</p>
+</li>
+<li>
+<p><strong>Presumptive clinical stage (AJCC 9th edition): cT2a cN2a cM0, stage IIIA.</strong> T2a based on the 3.4 cm solid component; N2a for a single involved ipsilateral mediastinal station (right lower paratracheal).</p>
+</li>
+<li>
+<p>Recommend FDG PET/CT and brain MRI with and without contrast to complete staging, and tissue sampling, with EBUS-guided sampling of the right lower paratracheal node to establish the diagnosis and the nodal stage together. Multidisciplinary thoracic oncology review.</p>
+</li>
+<li>
+<p>Moderate centrilobular emphysema. Coronary artery calcifications.</p>
+</li>
+</ol>
+<hr />
+</div>
+</section><section><h2 id="3-the-definitions">3. The definitions</h2>
+<p>The report text was settled by the owner on 2026-10-15 ("this is great"). The definitions are worked in seven groups, one at a time. The owner's dispositions of 2026-10-15 are in the decision record (S84 to S87); in brief:</p>
+<ol>
+<li><strong>The primary tumor.</strong> Agreed; the owner wants the specifics. One solid component shared by the part-solid nodule and the part-solid mass, noted as a proposed change to the reviewer's graph (S84). Drafted below.</li>
+<li><strong>Lung cancer.</strong> Agreed as it stands in her graph.</li>
+<li><strong>The lymph nodes.</strong> Propose hilar and supraclavicular lymphadenopathy; add the thoracic nodal stations as anatomic locations, with the sided triad for every lateralized station. Which N category a station gives is a calculation whose result the result graph states; it is not in any definition (S85).</li>
+<li><strong>The pertinent negatives.</strong> Agreed as important. The invasion negatives that bear on T ("no pleural contact", "no mediastinal invasion") ended up in the primary tumor group and the swept nodal stations in the lymph node group. Drafted below.</li>
+<li><strong>The staging assessment.</strong> Only the output representation goes in the definitions: the T, N, and M categories and the stage group. The rule does not (S86). Drafted below.</li>
+<li><strong>The recommendations.</strong> Out of scope for now, with the owner's hypothesis of a generic recommendation hierarchy recorded (S87).</li>
+<li><strong>The background findings.</strong> Included, with their elements and measurements (severity and so on).</li>
+</ol>
+<h3 id="31-the-primary-tumor">3.1 The primary tumor</h3>
+<p>Claude's draft of 2026-10-15, revised the same day after the owner's review. Marks: <strong>existing</strong> is in the reviewer's graph unchanged; <strong>change</strong> is a proposed change to one of her definitions; <strong>new</strong> is a proposed new definition. Clinical content (definitions, value lists) is hers where existing and Claude's where new. Contact with and invasion of adjacent structures added the same day at the owner's direction ("Your proposal is good. Let's include it."). Calcification is left out of this illustration (owner: "this is already a complicated enough illustration").</p>
+<figure class="code code-definition"><figcaption>Definition graph</figcaption><pre tabindex="0"><code><span class="c-head">FindingClass</span>  pulmonary parenchymal lesion                    <span class="m-new"> new (owner&#x27;s name, 2026-10-16; S96)</span>
+  <span class="c-key">anatomic scope</span>  all of (S48): lung parenchyma (RID35739), tissue type (S50)
+                              lung (RID1301), region       required; both hold (S99)
+  <span class="c-key">elements</span>        presence, interval change, pulmonary margin
+                  pulmonary lesion composition, on CT
+  <span class="c-key">has component</span>   contact of pulmonary parenchymal lesion with adjacent structure, optional
+<span class="c-comment">  # The common parent of the nodule and the mass, as hepatic lesion is of hepatic mass.</span>
+<span class="c-comment">  # Everything here passes down to both under inheritance (S55, S79): both anatomic scopes,</span>
+<span class="c-comment">  # the margin, the composition (the categorizing element stays on the parent, S56), and</span>
+<span class="c-comment">  # the contact component (owner, 2026-10-16).</span>
+
+<span class="c-head">FindingClass</span>  pulmonary nodule                                <span class="m-existing"> existing</span>
+  <span class="c-key">subtype of</span>      pulmonary parenchymal lesion                <span class="m-change"> change: added</span>
+  <span class="c-key">elements</span>        - pulmonary margin                          <span class="m-change"> change: moved to pulmonary parenchymal lesion</span>
+                  - attenuation, on CT                        <span class="m-change"> change: moved to pulmonary parenchymal lesion,</span>
+<span class="m-change">                                                                       as pulmonary lesion composition (S88, S98)</span>
+  <span class="c-key">may progress to pulmonary mass</span>                              <span class="m-existing"> ours, already proposed to her (S67)</span>
+
+<span class="c-head">FindingClass</span>  pulmonary mass                                  <span class="m-existing"> existing</span>
+  <span class="c-key">subtype of</span>      pulmonary parenchymal lesion                <span class="m-change"> change: added</span>
+  <span class="c-key">anatomic scope</span>  lung (required)
+  <span class="c-key">elements</span>        presence, interval change
+                  - pulmonary margin                          <span class="m-change"> change: moved to pulmonary parenchymal lesion</span>
+                  - distribution                              <span class="m-change"> change: removed (a property of a group of lesions)</span>
+  <span class="c-key">measurements</span>    single spatial dimension, NOS               <span class="m-change"> change: the size family tops replace</span>
+                    (recommended: long-axis diameter)         <span class="m-note">         the single long-axis binding</span>
+                  two-dimensional spatial measurement, NOS
+                  three-dimensional spatial measurement, NOS  <span class="m-new"> new</span>
+                  volume, NOS
+                  - lesion count                              <span class="m-change"> change: removed (a property of a group of lesions)</span>
+<span class="c-comment">  # Composition and the contact component come from the parent.</span>
+
+<span class="c-head">FindingClass</span>  part-solid pulmonary mass                       <span class="m-new"> new</span>
+  <span class="c-key">subtype of</span>      pulmonary mass
+  <span class="c-key">defining value</span>  pulmonary lesion composition = part-solid
+  <span class="c-key">has component</span>   solid component of part-solid pulmonary parenchymal lesion, at least one
+
+<span class="c-head">FindingClass</span>  part-solid pulmonary nodule                     <span class="m-existing"> existing</span>
+  <span class="c-key">subtype of</span>      pulmonary nodule
+  <span class="c-key">defining value</span>  pulmonary lesion composition = part-solid
+  <span class="c-key">has component</span>   solid component of part-solid pulmonary parenchymal lesion, at least one
+                                                               change: points at the shared component
+
+<span class="c-head">FindingClass</span>  solid component of part-solid pulmonary parenchymal lesion   change: one class for both wholes (S84)
+  <span class="c-key">component-of scope</span>  part-solid pulmonary nodule,
+                      <span class="c-key">part-solid pulmonary mass</span>               <span class="m-change"> change: second whole added</span>
+  <span class="c-key">fixed value</span>     pulmonary lesion composition = solid
+  <span class="c-key">elements</span>        presence
+  <span class="c-key">measurements</span>    the same four size family tops as the mass  <span class="m-change"> change: replaces &quot;solid component diameter&quot;</span>
+                    (recommended: long-axis diameter)
+
+<span class="c-head">FindingClass</span>  contact of pulmonary parenchymal lesion with adjacent structure    new
+  <span class="c-key">component-of scope</span>  pulmonary parenchymal lesion            <span class="m-note"> one parent in place of the nodule and the mass (S96)</span>
+  <span class="c-key">elements</span>        presence
+  <span class="c-key">location</span>        the structure touched (pleura, chest wall, mediastinum, diaphragm, and so on);
+                  unlike the solid component, it does not take its whole&#x27;s location
+
+<span class="c-head">FindingClass</span>  invasion of adjacent structure by pulmonary parenchymal lesion     new
+  <span class="c-key">subtype of</span>      contact of pulmonary parenchymal lesion with adjacent structure
+<span class="c-comment">  # Invasion is a kind of contact: a lesion cannot invade a structure it does not touch.</span>
+<span class="c-comment">  # The definition states only the subtype edge. What it implies for absent and present</span>
+<span class="c-comment">  # Observations is read in the result graph (below).</span>
+
+<span class="c-head">DataElement</span>   pulmonary lesion composition                    <span class="m-change"> change: renamed from &quot;attenuation&quot; (S88, S98)</span>
+  <span class="c-key">definition</span>      the make-up of a pulmonary nodule or mass on CT: solid, ground glass, or both
+  <span class="c-key">values</span>          solid, part-solid, non-solid
+
+<span class="c-head">DataElement</span>   pulmonary margin                                <span class="m-existing"> existing</span>
+  <span class="c-key">values</span>          smooth, lobulated, irregular, spiculated
+
+<span class="c-head">AnatomicLocation</span>  anterior segment of upper lobe of right lung (RadLex RID1308)
+                                                               provisional anatomy (section 4.3)
+  <span class="c-key">part of</span>         upper lobe of right lung (RID1303)</code></pre></figure>
+
+<p><strong>How the report uses it</strong> (result graph, for orientation only):</p>
+<figure class="code code-result"><figcaption>Result graph · for orientation only</figcaption><pre tabindex="0"><code><span class="c-head">Observation A</span>   part-solid pulmonary mass, present
+                margin spiculated; long-axis diameter 4.1 cm
+                location: anterior segment of upper lobe of right lung
+<span class="c-head">Observation B</span>   solid component of part-solid pulmonary parenchymal lesion, present
+                long-axis diameter 3.4 cm; location taken from its whole
+<span class="c-head">Observation C</span>   contact of pulmonary parenchymal lesion with adjacent structure, absent
+                no location: no contact with any structure (&quot;surrounded by lung parenchyma,
+                with no pleural contact&quot;); absence of invasion follows from the subtype edge
+<span class="c-head">Observation D</span>   invasion of adjacent structure by pulmonary parenchymal lesion, absent
+                location: mediastinum (&quot;No mediastinal invasion&quot;; already entailed by C,
+                stated because the report states it)
+A  <span class="c-rel">HAS_COMPONENT</span>  B
+A  <span class="c-rel">HAS_COMPONENT</span>  C
+A  <span class="c-rel">HAS_COMPONENT</span>  D</code></pre></figure>
+
+<p>The reading of an absent component with no location ("none at any location") is a result-graph convention, not a definition.</p>
+<p>The changes this group needs are sorted by who acts on them in section 4.</p>
+<h3 id="32-lung-cancer">3.2 Lung cancer</h3>
+<p>Agreed as it stands in the reviewer's graph (owner, 2026-10-15). It has manifestation edges to the pulmonary mass, the part-solid pulmonary nodule, and mediastinal lymphadenopathy. "Highly suspicious for" is the confidence of the result-graph Observation, not a definition.</p>
+<h3 id="33-the-lymph-nodes">3.3 The lymph nodes</h3>
+<p>Claude's draft of 2026-10-15, revised the same day after the owner's review (lymph node metastasis as a subtype; axillary and internal mammary lymphadenopathy kept, "Why wouldn't we?"; the paratracheal grouping kept, "definitely need this grouping"; hilar lymph node distinct from bronchopulmonary). Same marks as 3.1, plus <strong>provisional anatomy</strong> for anatomic locations made for this example and listed for the anatomy track in section 4.3.</p>
+<figure class="code code-definition"><figcaption>Definition graph</figcaption><pre tabindex="0"><code><span class="c-head">FindingClass</span>  mediastinal lymphadenopathy                     <span class="m-existing"> existing</span>
+  <span class="c-key">anatomic scope</span>  mediastinal lymph node (required)
+  <span class="c-key">elements</span>        presence, interval change
+                  - nodal architecture, nodal shape           <span class="m-change"> change: moved to the lymph node (S92)</span>
+                  - FDG avidity (on PET)                      <span class="m-change"> change: moved to the lymph node (S92)</span>
+  <span class="c-key">measurements</span>    - short-axis diameter                       <span class="m-change"> change: moved to the lymph node (S92)</span>
+<span class="c-comment">  # Lymphadenopathy is the radiologist&#x27;s call that a node is abnormal. The size and</span>
+<span class="c-comment">  # appearance belong to the node itself, which exists whether or not it is called abnormal.</span>
+
+<span class="c-head">Anatomy description</span> of lymph node                             <span class="m-new"> new (S90, S92; a proposal to her)</span>
+  lymph node (RID13296), and by is-a every kind of node, sided forms included
+  <span class="c-key">measurements</span>    single spatial dimension, NOS
+                    (recommended: short-axis diameter)
+                  two-dimensional spatial measurement, NOS
+                  three-dimensional spatial measurement, NOS
+                  volume, NOS
+  <span class="c-key">elements</span>        nodal architecture, nodal shape, FDG avidity (on PET)
+
+<span class="c-head">FindingClass</span>  hilar lymphadenopathy                           <span class="m-new"> new (S85)</span>
+  <span class="c-key">anatomic scope</span>  hilar lymph node (required)
+  <span class="c-key">elements</span>        presence, interval change
+
+<span class="c-head">FindingClass</span>  supraclavicular lymphadenopathy                 <span class="m-new"> new (S85)</span>
+  <span class="c-key">anatomic scope</span>  supraclavicular lymph node (required)
+  <span class="c-key">elements</span>        presence, interval change
+
+<span class="c-head">FindingClass</span>  axillary lymphadenopathy                        <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  axillary lymph node (required)
+  <span class="c-key">elements</span>        presence, interval change
+
+<span class="c-head">FindingClass</span>  internal mammary lymphadenopathy                <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  internal mammary lymph node (required)
+  <span class="c-key">elements</span>        presence, interval change
+
+<span class="c-head">Diagnosis</span>     metastatic disease                              <span class="m-existing"> existing</span>
+  - may manifest as  mediastinal lymphadenopathy              <span class="m-change"> change: moved to lymph node metastasis (see 3.4)</span>
+
+<span class="c-head">Diagnosis</span>     lymph node metastasis                           <span class="m-new"> new (S91)</span>
+  <span class="c-key">subtype of</span>      metastatic disease
+  <span class="c-key">anatomic scope</span>  lymph node (required)
+  may manifest as mediastinal, hilar, supraclavicular, axillary,
+                  and internal mammary lymphadenopathy
+<span class="c-head">Diagnosis</span>     lung cancer                                     <span class="m-existing"> existing</span>
+  <span class="c-key">may manifest as</span>  hilar lymphadenopathy,
+                   <span class="c-key">supraclavicular lymphadenopathy</span>            <span class="m-new"> new</span>
+<span class="c-head">Diagnosis</span>     reactive lymphadenopathy                        <span class="m-existing"> existing</span>
+  <span class="c-key">may manifest as</span>  hilar lymphadenopathy                      <span class="m-new"> new</span></code></pre></figure>
+
+<p>Provisional anatomy. Every lateralized location has the sided triad (unsided, left, right), and an Observation names the sided one (S85). The IASLC station is a code on the location, so the report never states it and the result graph can still reach it. Sources: <strong>data</strong> is in the anatomic locations data; <strong>RadLex</strong> is in RadLex only; <strong>new</strong> is made for this example.</p>
+<figure class="code code-definition"><figcaption>Definition graph</figcaption><pre tabindex="0"><code><span class="c-head">AnatomicLocation</span>  lymph node (RID13296)                       <span class="m-existing">     existing in her graph</span>
+  mediastinal lymph node (RID28891)            is a lymph node     existing in her graph; is-a edge provisional
+    paratracheal lymph node, + left, right     is a mediastinal    RadLex (RID7726); sided forms new
+      upper paratracheal lymph node, + left, right            <span class="m-existing">     data (RID1465; RID1469, RID1467)   IASLC 2L, 2R</span>
+                                               is a paratracheal
+      lower paratracheal lymph node, + left, right            <span class="m-new">     new                                IASLC 4L, 4R</span>
+                                               is a paratracheal
+    <span class="c-key">prevascular lymph node</span>                     is a mediastinal    new                                IASLC 3a
+    <span class="c-key">retrotracheal lymph node</span>                   is a mediastinal    new                                IASLC 3p
+    <span class="c-key">aortopulmonary lymph node</span>                  is a mediastinal    data (RID1477)                     IASLC 5
+    <span class="c-key">para-aortic thoracic lymph node</span>            is a mediastinal    data (RID28935)                    IASLC 6
+    <span class="c-key">subcarinal lymph node</span>                      is a mediastinal    data (RID1482)                     IASLC 7
+    paraesophageal lymph node, + left, right   is a mediastinal    data (RID1484; RID1488, RID1486)   IASLC 8L, 8R
+    pulmonary ligament lymph node, + left, right              <span class="m-existing">     data (RID1490; RID1494, RID1492)   IASLC 9L, 9R</span>
+                                               is a mediastinal
+  hilar lymph node, + left, right              is a lymph node     new                                IASLC 10L, 10R
+  supraclavicular lymph node, + left, right    is a lymph node     data (RID1516 and sided forms)     IASLC 1L, 1R
+  axillary lymph node, + left, right           is a lymph node     data (RID1517 and sided forms)     not on the map (M)
+  internal mammary lymph node, + left, right   is a lymph node     new                                not on the map (M)</code></pre></figure>
+
+<p>Stations 11 to 14 (interlobar to subsegmental) are not used by this report and are left out.</p>
+<p>The tree above is the <strong>is-a</strong> hierarchy (kinds of lymph node). The <strong>contained-in</strong> hierarchy is required as well, and is usually the more important one for anatomy (owner, 2026-10-15). Claude's draft, revised on the owner's rule: a space goes in the natural division it fits, and otherwise directly in the mediastinum (owner, 2026-10-15).</p>
+<figure class="code code-definition"><figcaption>Definition graph</figcaption><pre tabindex="0"><code>thorax                                                   data
+  <span class="c-key">mediastinum</span>                                            data <span class="m-note">(RID1384)</span>
+    <span class="c-key">prevascular space</span>                                    new  <span class="m-note"> contains prevascular lymph node (3a); runs apex to carina</span>
+    paratracheal space, + left, right                    new  <span class="m-note"> contains upper and lower paratracheal lymph nodes (2, 4)</span>
+    <span class="c-key">retrotracheal space</span>                                  new  <span class="m-note"> contains retrotracheal lymph node (3p); runs apex to carina</span>
+    <span class="c-key">aortopulmonary window</span>                                new  <span class="m-note"> contains aortopulmonary lymph node (5); at the dividing plane</span>
+    <span class="c-key">superior mediastinum</span>                                 new
+      <span class="c-key">para-aortic space</span>                                  new  <span class="m-note"> contains para-aortic thoracic lymph node (6)</span>
+    <span class="c-key">inferior mediastinum</span>                                 new
+      <span class="c-key">middle mediastinum</span>                                 new
+        <span class="c-key">subcarinal space</span>                                 new  <span class="m-note"> contains subcarinal lymph node (7)</span>
+      <span class="c-key">posterior mediastinum</span>                              new  <span class="m-note"> contains paraesophageal lymph nodes (8)</span>
+  lung, + left, right                                    data
+    pulmonary hilum, + left, right                       data <span class="m-note">(RID34566 and sided forms)</span>
+<span class="m-note">                                                               contains hilar lymph nodes (10)</span>
+  pulmonary ligament, + left, right                      new  <span class="m-note"> contains pulmonary ligament lymph nodes (9)</span>
+  <span class="c-key">chest wall</span>                                             data <span class="m-note">or new (to check)</span>
+    parasternal region, + left, right                    new  <span class="m-note"> contains internal mammary lymph nodes</span>
+supraclavicular region, + left, right                    new  <span class="m-note"> contains supraclavicular lymph nodes (1)</span>
+axilla, + left, right                                    new  <span class="m-note"> contains axillary lymph nodes</span></code></pre></figure>
+
+<p>The classic division is used (superior and inferior, the inferior split into anterior, middle, and posterior). Stations 3a, 3p, and 4 cross the plane of the sternal angle and station 5 sits on it, so their spaces go directly in the mediastinum.</p>
+<p><strong>How the report uses it</strong> (result graph, for orientation only):</p>
+<figure class="code code-result"><figcaption>Result graph · for orientation only</figcaption><pre tabindex="0"><code><span class="c-head">Observation E1</span>  anatomy description, right lower paratracheal <span class="m-note">lymph node   (IASLC 4R)</span>
+                short-axis diameter 1.6 cm
+<span class="c-head">Observation E2</span>  mediastinal lymphadenopathy, present
+                location: right lower paratracheal lymph node
+                E1 supports E2 (&quot;An enlarged right lower paratracheal lymph node measures 1.6 cm&quot;)
+<span class="c-head">Observation F1</span>  anatomy description, right hilar lymph node   <span class="m-note">            (IASLC 10R)</span>
+                short-axis diameter 1.3 cm
+<span class="c-head">Observation F2</span>  hilar lymphadenopathy, present
+                location: right hilar lymph node; F1 supports <span class="m-note">F2</span>
+<span class="c-head">Observation G</span>   lymph node metastasis, present, confidence &quot;suspicious for&quot;
+                location: right lower paratracheal lymph node; likewise one at the right hilar node
+                (&quot;suspicious for nodal metastases&quot;)
+<span class="c-head">Absent</span>          mediastinal lymphadenopathy at: right upper paratracheal, left paratracheal
+                (covers left upper and left lower), prevascular, aortopulmonary,
+                subcarinal, paraesophageal (covers both sides)
+<span class="c-head">Absent</span>          hilar lymphadenopathy at left hilar lymph node;
+                supraclavicular lymphadenopathy at supraclavicular lymph node (covers both sides);
+                axillary and internal mammary lymphadenopathy <span class="m-note">(covers both sides)</span></code></pre></figure>
+
+<p>Two Observations per node only because the radiologist calls these nodes abnormal; a node measured and not called abnormal is a single anatomy description (owner, 2026-10-15). The N category (N2a here) is a result-graph statement computed from these Observations; the rule is not in the definitions (S85, S86).</p>
+<h3 id="34-the-pertinent-negatives">3.4 The pertinent negatives</h3>
+<p>Claude's draft of 2026-10-15, revised after the owner's review of 2026-10-15 and 2026-10-16 (distant metastatic disease, the "may metastasize to" edge, bone metastasis for "no suspicious lesions", the two groupings, obstructive pneumonitis as a diagnosis, the obligate reading, the lesion parents, bone lesion density). Same marks as 3.3. The negatives about contact and invasion are in 3.1 and the swept nodal stations in 3.3; the normal statements that are not about staging (heart size, the pulmonary artery, the aorta, the esophagus, the thymus, the central airways, pulmonary embolism) are background, in group 7. Which T or M category a negative rules out is the rule's business, not the definitions' (S86); the definitions supply only the findings, the diagnoses, and the locations the rule reads.</p>
+<figure class="code code-definition"><figcaption>Definition graph</figcaption><pre tabindex="0"><code><span class="c-comment"># Separate tumor nodules: same lobe, another ipsilateral lobe, or the other lung</span>
+<span class="c-head">FindingClass</span>  pulmonary parenchymal lesion                    <span class="m-new"> new, defined in 3.1 (S96)</span>
+<span class="c-head">AnatomicLocation</span>  the lobes and lungs                         <span class="m-existing"> data (see below)</span>
+
+<span class="c-comment"># The airway</span>
+<span class="c-head">FindingClass</span>  endobronchial lesion                            <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  bronchus (required)                         <span class="m-anat"> provisional anatomy (section 4.3)</span>
+  <span class="c-key">elements</span>        presence, interval change
+  <span class="c-key">measurements</span>    the size family tops
+<span class="c-head">FindingClass</span>  atelectasis                                     <span class="m-existing"> existing, used as it stands</span>
+<span class="c-head">Diagnosis</span>     obstructive pneumonitis                         <span class="m-new"> new</span>
+<span class="c-comment">  # A diagnosis, not a finding (owner, 2026-10-16: &quot;a diagnosis, for sure&quot;).</span>
+  may manifest as consolidation
+<span class="c-head">Diagnosis</span>     lung cancer                                     <span class="m-existing"> existing</span>
+  <span class="c-key">may manifest as endobronchial lesion</span>                        <span class="m-new"> new</span>
+  <span class="c-key">may cause</span>       obstructive pneumonitis                     <span class="m-new"> new</span>
+
+<span class="c-comment"># The pleura and the pericardium</span>
+<span class="c-head">FindingClass</span>  pleural effusion                                <span class="m-existing"> existing, used as it stands</span>
+<span class="c-head">FindingClass</span>  nodular pleural thickening                      <span class="m-existing"> ours, from the pleural effusion example</span>
+<span class="c-head">FindingClass</span>  pneumothorax                                    <span class="m-existing"> existing, used as it stands</span>
+<span class="c-head">FindingClass</span>  pericardial effusion                            <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  pericardial cavity (RadLex RID1408) (required)
+                                                               provisional anatomy; already requested in the gap log
+  <span class="c-key">elements</span>        presence, interval change, amount
+<span class="c-head">Diagnosis</span>     malignant pericardial effusion                  <span class="m-new"> new, after malignant pleural effusion</span>
+  may manifest as pericardial effusion (obligate)
+<span class="c-head">Diagnosis</span>     malignant pleural effusion                      <span class="m-existing"> existing, used as it stands</span>
+  may manifest as pleural effusion (obligate)                 <span class="m-existing"> existing</span>
+
+<span class="c-comment"># The chest wall, the bones, and the upper abdomen</span>
+<span class="c-head">FindingClass</span>  chest wall mass                                 <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  chest wall (RID2468) (required)             <span class="m-existing"> data</span>
+  <span class="c-key">elements</span>        presence, interval change
+  <span class="c-key">measurements</span>    the size family tops
+<span class="c-head">FindingClass</span>  bone lesion                                     <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  bone (RadLex RID13197, a structure type) (required)
+                                                               provisional anatomy
+  <span class="c-key">elements</span>        presence, interval change, bone lesion density
+  <span class="c-key">measurements</span>    the size family tops
+<span class="c-head">DataElement</span>   bone lesion density                             <span class="m-new"> new (owner, 2026-10-16: the values apply only to bone lesions)</span>
+  <span class="c-key">values</span>          lytic, sclerotic, mixed lytic and sclerotic
+<span class="c-head">FindingClass</span>  hepatic lesion                                  <span class="m-new"> new</span>
+<span class="c-comment">  # A lesion of the liver, after the reviewer&#x27;s renal lesion. A lesion is focal by</span>
+<span class="c-comment">  # definition; regional or diffuse changes are abnormalities, not lesions (owner, 2026-10-16).</span>
+  <span class="c-key">anatomic scope</span>  liver (required)
+  <span class="c-key">elements</span>        presence, interval change
+  <span class="c-key">measurements</span>    the size family tops
+<span class="c-head">FindingClass</span>  hepatic mass                                    <span class="m-existing"> existing</span>
+  <span class="c-key">subtype of</span>      hepatic lesion                              <span class="m-change"> change: added (owner, 2026-10-16)</span>
+<span class="c-head">FindingClass</span>  renal mass                                      <span class="m-existing"> existing</span>
+  <span class="c-key">subtype of</span>      renal lesion                                <span class="m-change"> change: added, the same case (owner, 2026-10-16)</span>
+<span class="c-head">Grouping</span>      adrenal abnormality                             <span class="m-new"> new, after renal abnormality (S29)</span>
+  <span class="c-key">anatomic scope</span>  adrenal gland (required)
+  <span class="c-key">elements</span>        presence
+<span class="c-head">FindingClass</span>  adrenal nodule                                  <span class="m-existing"> existing</span>
+  <span class="c-key">subtype of</span>      adrenal abnormality                         <span class="m-change"> change: added</span>
+<span class="c-head">Grouping</span>      abdominal abnormality                           <span class="m-new"> new, after renal abnormality (S29)</span>
+  <span class="c-key">anatomic scope</span>  abdomen (required)
+  <span class="c-key">elements</span>        presence
+  <span class="c-key">subtypes</span>        adrenal abnormality, hepatic lesion, renal abnormality, and in time
+                  every abdominal finding
+<span class="c-comment">  # A grouping of groupings, with open-ended membership; kept by the owner</span>
+<span class="c-comment">  # (2026-10-16: &quot;let&#x27;s keep it&quot;).</span>
+
+<span class="c-comment"># Metastatic disease, by site (S91)</span>
+<span class="c-head">Diagnosis</span>     metastatic disease                              <span class="m-existing"> existing</span>
+  - may manifest as pulmonary nodule, hepatic mass,           <span class="m-change"> change: moved to the site subtypes</span>
+                    mediastinal lymphadenopathy, adrenal nodule
+<span class="c-comment">  # A subtype carries every edge its parent declares (S55). Left on the parent, these edges</span>
+<span class="c-comment">  # would give lymph node metastasis &quot;may manifest as hepatic mass&quot;.</span>
+<span class="c-head">Diagnosis</span>     distant metastatic disease                      <span class="m-new"> new (S93)</span>
+  <span class="c-key">subtype of</span>      metastatic disease
+<span class="c-comment">  # &quot;Distant&quot; is relative to the primary: a hilar node is regional for a lung primary, an</span>
+<span class="c-comment">  # adrenal metastasis distant. Which sites count as distant for which primary is the</span>
+<span class="c-comment">  # staging rule&#x27;s (S86), not a definition.</span>
+
+<span class="c-comment"># Where a lung primary spreads (S94): a new kind of edge, from a primary cancer to a site</span>
+<span class="c-comment"># metastasis, carrying how often that primary spreads there. Named &quot;may metastasize to&quot;</span>
+<span class="c-comment"># (owner, 2026-10-15). The site metastases stay generic, so there is no node per primary</span>
+<span class="c-comment"># and site. Frequencies are illustrative.</span>
+<span class="c-head">Diagnosis</span>     lung cancer                                     <span class="m-existing"> existing</span>
+  <span class="c-key">may metastasize to</span>  lymph node metastasis, very frequent    <span class="m-new"> new edge type</span>
+                      adrenal metastasis, frequent
+                      bone metastasis, frequent
+                      hepatic metastasis, frequent
+                      pleural metastasis, frequent
+                      pulmonary metastasis, occasional
+<span class="c-comment">  # What the edge cannot say: that one site looks different by primary (bone metastases</span>
+<span class="c-comment">  # from lung cancer mostly lytic, from prostate cancer mostly sclerotic). If that is ever</span>
+<span class="c-comment">  # needed, a primary-specific node for just that case is Claude&#x27;s suggestion, not agreed.</span>
+<span class="c-head">Diagnosis</span>     pulmonary metastasis                            <span class="m-new"> new (S91)</span>
+  <span class="c-key">subtype of</span>      metastatic disease
+  <span class="c-key">anatomic scope</span>  lung (required)
+  <span class="c-key">may manifest as pulmonary parenchymal lesion</span>                <span class="m-new"> new; covers a nodule or a mass</span>
+                  pulmonary nodule, frequent                  <span class="m-change"> moved from metastatic disease; kept as the</span>
+<span class="m-change">                                                               more frequent case (owner, 2026-10-16)</span>
+<span class="c-head">Diagnosis</span>     pleural metastasis                              <span class="m-new"> new (S91)</span>
+  <span class="c-key">subtype of</span>      metastatic disease
+  <span class="c-key">anatomic scope</span>  pleura (required)
+  may manifest as nodular pleural thickening
+  <span class="c-key">may cause</span>       malignant pleural effusion
+<span class="c-head">Diagnosis</span>     hepatic metastasis                              <span class="m-new"> new (S91)</span>
+  <span class="c-key">subtype of</span>      metastatic disease
+  <span class="c-key">anatomic scope</span>  liver (required)
+  may manifest as hepatic lesion, hepatic mass                <span class="m-note"> hepatic mass moved from metastatic disease</span>
+<span class="c-head">Diagnosis</span>     adrenal metastasis                              <span class="m-new"> new (S91)</span>
+  <span class="c-key">subtype of</span>      metastatic disease
+  <span class="c-key">anatomic scope</span>  adrenal gland (required)
+  <span class="c-key">may manifest as adrenal nodule</span>                              <span class="m-change"> moved from metastatic disease</span>
+<span class="c-head">Diagnosis</span>     bone metastasis                                 <span class="m-new"> new (S91)</span>
+  <span class="c-key">subtype of</span>      metastatic disease
+  <span class="c-key">anatomic scope</span>  bone (required)
+  may manifest as bone lesion
+<span class="c-head">Diagnosis</span>     lymph node metastasis                           <span class="m-new"> new (S91, in 3.3)</span>
+  <span class="c-key">may manifest as mediastinal lymphadenopathy</span>                 <span class="m-change"> moved from metastatic disease</span></code></pre></figure>
+
+<p>Provisional anatomy for this group:</p>
+<figure class="code code-definition"><figcaption>Definition graph</figcaption><pre tabindex="0"><code><span class="c-head">AnatomicLocation</span>  bronchus (RadLex RID1249)                   <span class="m-anat">   RadLex; the data has main bronchus (RID34918) but not bronchus</span>
+<span class="c-head">AnatomicLocation</span>  pericardial cavity (RadLex RID1408)         <span class="m-anat">   RadLex; contained in the mediastinum</span>
+<span class="c-head">AnatomicLocation</span>  bone (RadLex RID13197, &quot;bone organ&quot;)        <span class="m-anat">   RadLex; a structure type, so &quot;applies to bones&quot; (S50)</span>
+<span class="c-head">AnatomicLocation</span>  upper abdomen (RadLex RID29990)             <span class="m-anat">   RadLex; part of the abdomen (RID56)</span></code></pre></figure>
+
+<p>The lobes are in the data (upper and lower lobes of the right lung, the middle lobe, the left lung), and the segment of the primary is part of its lobe (3.1). That part-of edge is what lets the rule tell "same lobe" from "another ipsilateral lobe".</p>
+<p><strong>How the report uses it</strong> (result graph, for orientation only):</p>
+<figure class="code code-result"><figcaption>Result graph · for orientation only</figcaption><pre tabindex="0"><code><span class="c-head">Observation H</span>   pulmonary parenchymal lesion, absent, at upper lobe of right lung
+                (&quot;No separate nodules in the right upper lobe&quot;)
+                H  <span class="c-rel">EXCEPT</span>  A, the primary (&quot;separate&quot;)
+<span class="c-head">Observation I</span>   pulmonary parenchymal lesion, absent, at middle lobe of lung and at lower lobe
+                of right lung (&quot;in the other ipsilateral lobes&quot;)
+<span class="c-head">Observation J</span>   pulmonary parenchymal lesion, absent, at left <span class="m-note">lung (&quot;or in the left lung&quot;)</span>
+<span class="c-head">Absent</span>          endobronchial lesion, atelectasis, obstructive pneumonitis; no location, so none anywhere
+<span class="c-head">Absent</span>          pleural effusion and pneumothorax at pleural space; nodular pleural thickening at pleura
+                (&quot;pleural nodularity&quot;); unsided, so both sides
+<span class="c-head">Absent</span>          pericardial effusion at pericardial cavity
+<span class="c-head">Absent</span>          chest wall mass at chest wall
+<span class="c-head">Absent</span>          bone metastasis at bone (&quot;No suspicious lytic <span class="m-note">or sclerotic lesions&quot;; see 4.4)</span>
+<span class="c-head">Absent</span>          hepatic lesion at liver (&quot;No focal liver lesion&quot;)
+<span class="c-head">Absent</span>          adrenal abnormality at adrenal gland, both sides (&quot;The adrenal glands are normal&quot;)
+<span class="c-head">Absent</span>          abdominal abnormality at upper abdomen (&quot;The visualized upper abdomen is otherwise
+                unremarkable&quot;; the visualized part only)
+<span class="c-head">Observation K</span>   distant metastatic disease, absent, at thorax <span class="m-note">and at upper abdomen</span>
+                (&quot;No evidence of distant metastatic disease in the chest or upper abdomen&quot;)
+                no exception edge: the suspected nodal metastases (G) are regional, not distant</code></pre></figure>
+
+<p>What the result graph reads from these, using definition facts and adding none (the readings are the owner's, section 4.4):</p>
+<ul>
+<li>An absent parent covers its subtypes. H, I, and J cover a second mass as well as a nodule, because both are subtypes of pulmonary parenchymal lesion; the exception edge on H keeps the primary out ("separate").</li>
+<li>An absent finding rules out a diagnosis whose manifestation it is marked obligate: no pleural effusion, so no malignant pleural effusion, and likewise for the pericardium (S95).</li>
+<li>An absent grouping covers everything under it: adrenal abnormality covers adrenal nodule, and abdominal abnormality covers adrenal abnormality, hepatic lesion, and the rest.</li>
+</ul>
+<p>The impression was reworded at the owner's direction (2026-10-15, S93). Whether a regional node counts as "metastatic" is debatable, and the earlier wording ("No evidence of intrathoracic or upper abdominal metastatic disease") contradicted the nodes called suspicious for metastases. "Distant" says what the radiologist means.</p>
+<h3 id="35-the-staging-assessment">3.5 The staging assessment</h3>
+<p>Claude's draft of 2026-10-16, revised the same day after the owner's review (one scheme with four axes; categories as value nodes that can nest; the edge agreed; "presumptive" dropped as stating the obvious). S97. Only the output representation is defined: the scheme, its categories, and what it assesses. The rule that computes a stage from the findings is not (S86). Built on the reviewer's AssessmentScheme node type (a named scheme with an issuing authority and its own version clock, holding its categories inline with a rank). Categories and stage groups are from <span class="ref">the staging references</span>.</p>
+<figure class="code code-definition"><figcaption>Definition graph</figcaption><pre tabindex="0"><code><span class="c-head">AssessmentScheme</span>  AJCC lung cancer staging, Version 9         <span class="m-new"> new</span>
+  <span class="c-key">issuing authority</span>  American Joint Committee on Cancer (UICC <span class="m-note">TNM 9th edition, from IASLC proposals)</span>
+  <span class="c-key">scheme version</span>     Version 9, effective 1 January 2025
+  <span class="c-key">scheme scope</span>       observation
+  axes, each an element of the scheme                         <span class="m-change"> change: her schemes have one list</span>
+<span class="m-change">                                                               (owner, 2026-10-16)</span>
+    T category       TX, T0, Tis, T1 (T1mi, T1a, T1b, T1c), T2 (T2a, T2b), T3, T4
+    N category       NX, N0, N1, N2 (N2a, N2b), N3
+    M category       M0, M1 (M1a, M1b, M1c (M1c1, M1c2))
+    <span class="c-key">stage group</span>      occult carcinoma, 0, IA (IA1, IA2, IA3), <span class="m-note">IB, IIA, IIB,</span>
+                     IIIA, IIIB, IIIC, IVA, IVB
+<span class="c-comment">    # Each category is its own value node, and value nodes can nest by is-a: N2a and N2b</span>
+<span class="c-comment">    # are subtypes of N2, M1c1 and M1c2 of M1c, IA1 to IA3 of IA. change: her scheme</span>
+<span class="c-comment">    # categories are held inline as a flat ranked list (owner, 2026-10-16)</span>
+  <span class="c-key">classification</span>     clinical (c), pathological (p), post-therapy clinical (yc),
+                     post-therapy pathological (yp), recurrence (r)
+<span class="c-comment">    # The prefix says what evidence a stage rests on; the same categories serve all of them.</span>
+
+<span class="c-head">Diagnosis</span>     lung cancer                                     <span class="m-existing"> existing</span>
+  <span class="c-key">assessed by</span>     AJCC lung cancer staging, Version 9         <span class="m-new"> new edge, of a kind she has</span>
+<span class="m-new">                                                               (pulmonary nodule assessed by Lung-RADS);</span>
+<span class="m-new">                                                               agreed by the owner, 2026-10-16</span></code></pre></figure>
+
+<p><strong>How the report uses it</strong> (result graph, for orientation only):</p>
+<figure class="code code-result"><figcaption>Result graph · for orientation only</figcaption><pre tabindex="0"><code><span class="c-head">Observation L</span>   lung cancer, present, confidence &quot;highly suspicious for&quot;   (3.2)
+                location: anterior segment of upper lobe of right lung
+<span class="c-head">Assessment M</span>    AJCC lung cancer staging, Version 9, of L
+                classification: clinical (&quot;Presumptive clinical stage&quot;; &quot;presumptive&quot; adds nothing,
+                since every Observation is the radiologist&#x27;s assertion)
+                T category T2a; N category N2a; M category M0; stage group IIIA
+                rests on: B, the 3.4 cm solid component (T, &quot;based on the 3.4 cm solid component&quot;);
+                          E2 and G at the right lower paratracheal node (N, &quot;a single involved
+                          ipsilateral mediastinal station&quot;); K and the pertinent negatives (M)</code></pre></figure>
+
+<p>"Presumptive" needs nothing in either graph: the result graph is a representation of the radiologist's assertions, so every stage in it is already the radiologist's presumption (owner, 2026-10-16). The "rests on" links from the assessment to its Observations are the owner's. The stage group is computed from T, N, and M by the rule, as each category is computed from the Observations (S85, S86).</p>
+<h3 id="36-the-recommendations">3.6 The recommendations</h3>
+<p>Out of scope for now (S87). The owner's hypothesis is recorded: a generic recommendation hierarchy in the definitions, with the details (FDG PET/CT, brain MRI, EBUS of the right lower paratracheal node, multidisciplinary review) in the result graph.</p>
+<h3 id="37-the-background-findings">3.7 The background findings</h3>
+<p>Claude's draft of 2026-10-16, reviewed with the owner the same day (airway obstruction, not stenosis; emphysema NOS and three subtypes with defining values of an emphysema type element; no aortic calcification class; interval change on every abnormal-size finding; thymic involution characterizes a normal structure and is not a finding). Same marks as 3.3. Three kinds of statement: findings with a severity (emphysema, the calcifications, the degenerative change); "normal size" and "normal caliber", which are the radiologist's normal call and so are absent abnormal-size findings (S92); and measured or described normal anatomy, through the proposed Anatomy Description (S90, a proposal to her).</p>
+<figure class="code code-definition"><figcaption>Definition graph</figcaption><pre tabindex="0"><code><span class="c-comment"># Emphysema</span>
+<span class="c-head">FindingClass</span>  emphysema                                       <span class="m-new"> new; emphysema NOS, used when the type is not given</span>
+  <span class="c-key">anatomic scope</span>  all of (S48): lung parenchyma (RID35739), tissue type (S50)
+                              lung (RID1301), region       required; both hold (S99)
+  <span class="c-key">elements</span>        presence, interval change, severity         <span class="m-note"> severity existing (minimal, mild, moderate, severe)</span>
+                  <span class="c-key">zonal predominance</span>                          <span class="m-new"> new</span>
+                  <span class="c-key">emphysema type</span>                              <span class="m-new"> new (name agreed with the owner, 2026-10-16)</span>
+<span class="c-head">FindingClass</span>  centrilobular emphysema                         <span class="m-new"> new</span>
+  <span class="c-key">subtype of</span>      emphysema
+  <span class="c-key">defining value</span>  emphysema type = centrilobular
+<span class="c-head">FindingClass</span>  paraseptal emphysema                            <span class="m-new"> new</span>
+  <span class="c-key">subtype of</span>      emphysema
+  <span class="c-key">defining value</span>  emphysema type = paraseptal
+<span class="c-head">FindingClass</span>  panlobular emphysema                            <span class="m-new"> new</span>
+  <span class="c-key">subtype of</span>      emphysema
+  <span class="c-key">defining value</span>  emphysema type = panlobular
+<span class="c-comment">  # All four: emphysema NOS and the three subtypes, each with a fixed defining value, as in</span>
+<span class="c-comment">  # her nodule pattern (owner, 2026-10-16).</span>
+<span class="c-head">DataElement</span>   emphysema type                                  <span class="m-new"> new (name agreed with the owner, 2026-10-16)</span>
+  <span class="c-key">values</span>          centrilobular, paraseptal, panlobular
+<span class="c-head">DataElement</span>   zonal predominance                              <span class="m-new"> new</span>
+  <span class="c-key">values</span>          upper lung, lower lung, no predominance
+<span class="c-comment">  # The Fleischner Society visual grading of centrilobular emphysema (trace, mild, moderate,</span>
+<span class="c-comment">  # confluent, advanced destructive) is an assessment scheme that could sit beside the</span>
+<span class="c-comment">  # generic severity; not drafted.</span>
+
+<span class="c-comment"># Arterial calcification</span>
+<span class="c-head">FindingClass</span>  arterial calcification                          <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  artery (RadLex RID478, a structure type) (required)
+                                                               provisional anatomy (S50)
+  <span class="c-key">elements</span>        presence, interval change, severity
+<span class="c-head">FindingClass</span>  coronary artery calcification                   <span class="m-new"> new</span>
+  <span class="c-key">subtype of</span>      arterial calcification
+  <span class="c-key">anatomic scope</span>  set of coronary arteries (RID28727) (required)
+                                                               data
+<span class="c-head">Diagnosis</span>     atherosclerosis                                 <span class="m-new"> new</span>
+  may manifest as arterial calcification
+<span class="c-comment">  # No aortic calcification class: arterial calcification with a location covers the aorta.</span>
+<span class="c-comment">  # Coronary artery calcification is called out as its own class, and a few other sites may</span>
+<span class="c-comment">  # need the same later; not drafted here (owner, 2026-10-16).</span>
+
+<span class="c-comment"># Abnormal size and caliber, stated absent by &quot;normal&quot; (S92)</span>
+<span class="c-head">FindingClass</span>  cardiomegaly                                    <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  heart (RID1385) (required)                  <span class="m-existing"> data</span>
+  <span class="c-key">elements</span>        presence, interval change, severity
+<span class="c-head">FindingClass</span>  aortic dilation                                 <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  aorta (RID480) (required)                   <span class="m-existing"> data</span>
+  <span class="c-key">elements</span>        presence, interval change
+<span class="c-comment">  # No measurement: by S92 the caliber belongs to the aorta, through Anatomy Description.</span>
+<span class="c-head">FindingClass</span>  esophageal dilation                             <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  esophagus (RID95) (required)                <span class="m-existing"> data</span>
+  <span class="c-key">elements</span>        presence, interval change
+<span class="c-comment">  # No severity: not routinely graded (owner, 2026-10-16).</span>
+<span class="c-head">FindingClass</span>  esophageal wall thickening                      <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  esophagus (RID95) (required)                <span class="m-existing"> data</span>
+  <span class="c-key">elements</span>        presence, interval change, extent           <span class="m-note"> extent existing</span>
+<span class="c-head">FindingClass</span>  airway obstruction                              <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  tracheobronchial tree (RID1246) (required)  <span class="m-existing"> data</span>
+  <span class="c-key">elements</span>        presence, interval change,                  <span class="m-note"> degree of narrowing existing</span>
+                  degree of narrowing
+
+<span class="c-comment"># Pulmonary embolism</span>
+<span class="c-head">Diagnosis</span>     pulmonary embolism                              <span class="m-existing"> existing, used as it stands</span>
+  may manifest as pulmonary artery filling defect (obligate)  <span class="m-existing"> existing</span>
+
+<span class="c-comment"># Degenerative change</span>
+<span class="c-head">FindingClass</span>  degenerative change of spine                    <span class="m-new"> new</span>
+  <span class="c-key">anatomic scope</span>  spine (RID7741) (required)                  <span class="m-existing"> data</span>
+  <span class="c-key">elements</span>        presence, interval change, severity
+
+<span class="c-comment"># Measured and described normal anatomy (S90, a proposal to her)</span>
+<span class="c-head">Anatomy description</span> of main pulmonary artery                  <span class="m-new"> new</span>
+  main pulmonary artery (RID975)                              <span class="m-existing"> data</span>
+  <span class="c-key">measurements</span>    single spatial dimension, NOS
+                    (recommended: diameter)
+<span class="c-head">Anatomy description</span> of thymus                                 <span class="m-new"> new</span>
+  thymus (RID1430)                                            <span class="m-existing"> data</span>
+  <span class="c-key">elements</span>        thymic involution                           <span class="m-new"> new (Claude&#x27;s; agreed with the owner, 2026-10-16)</span>
+<span class="c-comment">  # Characterization of a normal structure, not a finding of pathology (owner, 2026-10-16).</span>
+<span class="c-head">DataElement</span>   thymic involution                               <span class="m-new"> new</span>
+  <span class="c-key">values</span>          involuted, partially involuted, not involuted</code></pre></figure>
+
+<p>Provisional anatomy for this group: artery (RadLex RID478) as a structure type, already in the gap log's structure-type row. Every other location is in the data: heart, aorta, thoracic aorta (RID879), esophagus, trachea (RID1247), main bronchus (RID34918), main pulmonary artery, pulmonary artery (RID974), set of coronary arteries, thymus, spine, thoracic vertebral column (RID34572).</p>
+<p><strong>How the report uses it</strong> (result graph, for orientation only):</p>
+<figure class="code code-result"><figcaption>Result graph · for orientation only</figcaption><pre tabindex="0"><code><span class="c-head">Observation N</span>   centrilobular emphysema, present, severity moderate, zonal predominance upper lung
+                location: lung, both sides (&quot;Moderate centrilobular emphysema, upper lobe predominant&quot;)
+<span class="c-head">Observation O</span>   coronary artery calcification, present, severity moderate
+                location: set of coronary arteries (&quot;Moderate <span class="m-note">coronary artery calcifications&quot;)</span>
+<span class="c-head">Observation P</span>   arterial calcification, present, severity mild, location: thoracic aorta
+<span class="c-head">Observation Q</span>   atherosclerosis, present, location: thoracic aorta; P manifests Q
+                (&quot;mild atherosclerotic calcification&quot;)
+<span class="c-head">Absent</span>          cardiomegaly at heart (&quot;The heart is normal in size&quot;)
+<span class="c-head">Absent</span>          aortic dilation at thoracic aorta (&quot;normal in <span class="m-note">caliber&quot;)</span>
+<span class="c-head">Observation R</span>   anatomy description, main pulmonary artery; diameter 2.7 cm
+                one Observation only: no normal or abnormal call is made (S92)
+<span class="c-head">Observation S</span>   anatomy description, thymus; thymic involution involuted (&quot;The thymus is involuted&quot;)
+<span class="c-head">Absent</span>          esophageal dilation and esophageal wall thickening at esophagus
+                (&quot;Normal caliber without wall thickening&quot;)
+<span class="c-head">Absent</span>          airway obstruction at trachea and at main bronchus (&quot;The central airways are patent&quot;)
+<span class="c-head">Absent</span>          pulmonary embolism at main pulmonary artery and pulmonary artery
+                (&quot;No central pulmonary embolism, within the limits of a non-dedicated study&quot;)
+<span class="c-head">Observation T</span>   degenerative change of spine, present, severity mild, location: thoracic vertebral column</code></pre></figure>
+
+</section><section><h2 id="4-change-notes">4. Change notes</h2>
+<p>Sorted by who acts on them (owner, 2026-10-15: "This is exactly right"). Decision numbers are the decision record's.</p>
+<h3 id="41-structure-for-the-reviewer">4.1 Structure, for the reviewer</h3>
+<ul>
+<li><strong>One component class, several wholes</strong> (S84). The solid component of part-solid pulmonary parenchymal lesion has a component-of scope of two classes, the part-solid pulmonary nodule and the part-solid pulmonary mass.</li>
+<li><strong>Size at the family tops</strong> (owner, 2026-10-15, building on S60 and S61). A finding binds the tops of the size families with a recommended method, so a report may give a long axis, a single dimension without method, three dimensions, or a volume. A <strong>three-dimensional family top</strong> is new.</li>
+<li><strong>No thing-specific measurements</strong> (S90). There is no "solid component diameter": the component is measured like anything else. Renal length is the same case, as is our own common bile duct caliber.</li>
+<li><strong>Where a component is located.</strong> The solid component takes its whole's location; the contact component is located at the structure it touches. Whether a component class says which applies is a structural question.</li>
+<li><strong>Call out, a subtle point: a measurement is a separate assertion from the call that something is normal or abnormal</strong> (S92; the owner asked for this to be called out). "The right lower paratracheal lymph node measures 1.6 cm in short axis" states a fact about the node. "The node is enlarged" (lymphadenopathy) is the radiologist's judgment that the node is abnormal, a second assertion. So the measurement is not a property of the lymphadenopathy finding:<ul>
+<li>the size, and the appearance (nodal architecture, nodal shape, FDG avidity), are defined on the lymph node itself, through anatomy-to-measurement edges, and every kind of node and its sided forms gets them by is-a;</li>
+<li>lymphadenopathy keeps only presence and interval change;</li>
+<li>a node that is measured and not called abnormal is one Observation (the node with its measurement); a node called abnormal is two (the measured node, supporting the lymphadenopathy). There are two only when the radiologist actually makes the call;</li>
+<li>the threshold that turns a size into "abnormal" is a rule and stays out of the definitions (S86);</li>
+<li>the same split applies to every finding that is the enlargement or abnormal size of a structure (splenomegaly and the spleen's length, an aortic aneurysm and the aortic diameter), and in her graph today those findings carry the structure's measurement. It depends on the Anatomy Description proposal (S90), below.</li>
+</ul>
+</li>
+<li><strong>Two anatomic scopes on one finding, both required: a tissue type and a region</strong> (owner, 2026-10-16, S99). A pulmonary parenchymal lesion and emphysema are scoped to both the tissue type lung parenchyma and the region lung. This uses two earlier owner positions: an explicit combination of anatomic scopes requires all of them, where a plain list matches any one (S48); and tissue types are one family of anatomy scope specifiers (S50). Her findings have one anatomic scope each, and her kinds of anatomic scope are specific, region, and class; how the combination and the tissue type are encoded is hers.</li>
+<li><strong>Edges on a parent reach every subtype</strong> (S55, S91). The site-specific manifestation edges on metastatic disease (pulmonary nodule, hepatic mass, mediastinal lymphadenopathy, adrenal nodule) move down to the site subtypes; left on the parent they would be inherited by every site, so lymph node metastasis "may manifest as hepatic mass".</li>
+<li><strong>A new kind of edge: from a primary cancer to a site metastasis</strong> (S94; the owner: "let's PROPOSE a new kind of edge here"). Metastatic disease from a lung primary has different manifestations, or at least different frequencies, from metastatic disease in general. The edge goes from the primary (lung cancer) to each site metastasis (adrenal metastasis, bone metastasis, and so on) and carries the frequency the way her manifestation edges carry typicality. It keeps the site metastases generic, so there is no node for every primary and site. Named "may metastasize to" (owner, 2026-10-15).</li>
+<li><strong>An organ's mass is a subtype of that organ's lesion</strong> (owner, 2026-10-16, S96). Hepatic mass goes under the new hepatic lesion, and her renal mass under her renal lesion, so that "no liver lesion" covers a mass. In the lung, the new pulmonary parenchymal lesion is the parent of both the nodule and the mass, with the existing "pulmonary nodule may progress to pulmonary mass" edge between them (S67).</li>
+<li><strong>Worth knowing, no change: three definition facts the pertinent negatives rest on.</strong> Subtype edges; the obligate typicality on her manifestation edges; and the Grouping node type, still the one ask of her for these (S82). The definitions supply only these; how the result graph uses them is the owner's (4.4). New here: a grouping can sit under another grouping (adrenal abnormality under abdominal abnormality), and its anatomic scope then passes down like any other (S79).</li>
+<li><strong>A proposal for her to work with: Anatomy Description</strong> (the owner's, S90; put to her by the owner, 2026-10-16: "let her work with it"). One finding class, "anatomy description", with no details of its own. Separately, edges from an anatomy node to the measurements and elements that apply to it: the lymph node to the size family tops and to nodal architecture, nodal shape, and FDG avidity; the main pulmonary artery to its diameter; the thymus to thymic involution. Is-a carries these to every kind of node. This is what lets a measurement or a description of normal anatomy stand without a finding, and what the split above rests on; it also removes thing-specific measurements such as renal length. How the result graph points at it is the owner's (4.4).</li>
+<li><em>Under discussion with the owner, not yet for her:</em> separate nodes for group findings (<span class="ref">note</span>, S89).</li>
+<li><strong>An assessment scheme with several axes</strong> (owner, 2026-10-16, S97). TNM staging is one scheme, with one authority and one version clock, and four axes that are elements of the scheme (T, N, M, and the stage group), where her schemes have one list. A classification prefix (clinical, pathological, post-therapy) is part of the scheme too.</li>
+<li><strong>Values as their own nodes, and value hierarchies</strong> (owner, 2026-10-16, S97; the owner asked for this to be noted). A possible value of an element is a distinct node, and value nodes can form is-a hierarchies. Her DataElement values are already nodes, with no is-a among them; her scheme categories are held inline. Staging needs both: N2a and N2b are subtypes of N2, and reports say "N2 disease" as well as "N2a". The hierarchy is useful elsewhere too; for example (Claude's), interval change could have "changed" with increased and decreased under it, so that a report saying only "changed" has a value to point at.</li>
+<li><strong>For future work, not for this demonstration: a genuine question, speculation only, not a proposal</strong> (owner, 2026-10-16; for her, to work up later, and nothing to act on now): are we heading toward <strong>one</strong> concept for any kind of lesion contacting or invading adjacent structures, rather than one per organ? The contact and invasion classes here are pulmonary, but a renal mass invading the renal vein, a hepatic mass invading the diaphragm, or a pancreatic mass contacting the superior mesenteric artery have the same shape. A single concept would need a component-of scope over every organ's lesion class, which in turn seems to want a generic "lesion" concept. The owner is not sure we want a generic "lesion" yet ("lesion" is a pattern applied at a location, not a node). Left open; nothing in this example depends on it.</li>
+</ul>
+<h3 id="42-content-for-the-reviewer-to-add-to-the-provisional-graph">4.2 Content, for the reviewer to add to the provisional graph</h3>
+<p>All clinical content here is the owner's or Claude's drafts for the owner, never hers to author.</p>
+<ul>
+<li><strong>Pulmonary lesion composition replaces attenuation</strong> as the element's name in every graph (S88, S98); attenuation in Hounsfield units stays a measurement. Her existing element "composition" (cystic, predominantly cystic, mixed cystic and solid, solid), used by renal cyst, is renamed <strong>renal cyst composition</strong>: an element is named for the situation it is specific to (S98). To-do item 17.</li>
+<li><strong>Pulmonary parenchymal lesion</strong> (new) carries pulmonary margin, pulmonary lesion composition (on CT), and the optional contact component, moved up from the nodule and the mass so that both inherit them (owner, 2026-10-16).</li>
+<li><strong>Pulmonary mass:</strong> remove distribution and lesion count (group properties, S89); bind the size family tops. Calcification as a component finding is parked.</li>
+<li><strong>New:</strong> pulmonary parenchymal lesion, with pulmonary nodule and pulmonary mass under it (S96); part-solid pulmonary mass; contact of pulmonary parenchymal lesion with adjacent structure; invasion of adjacent structure by pulmonary parenchymal lesion, a subtype of contact.</li>
+<li><strong>Background findings</strong> (3.7, reviewed with the owner, 2026-10-16): new emphysema (NOS) with centrilobular, paraseptal, and panlobular subtypes, each with a fixed defining value of a new emphysema type element, and a new zonal predominance element; arterial calcification with coronary artery calcification under it (agreed with the owner, 2026-10-16: no aortic calcification class; a few other named sites may need their own class later); atherosclerosis; cardiomegaly, aortic dilation, esophageal dilation, esophageal wall thickening, airway obstruction; degenerative change of spine; a new thymic involution element.</li>
+<li><strong>Solid component:</strong> renamed "solid component of part-solid pulmonary parenchymal lesion"; second whole added; "solid component diameter" removed.</li>
+<li><strong>Lymph nodes:</strong> mediastinal lymphadenopathy loses short-axis diameter, nodal architecture, nodal shape, and FDG avidity, which move to the lymph node (S92); new lymph node metastasis, a subtype of metastatic disease with an anatomic scope of lymph node (S91); new hilar, supraclavicular, axillary, and internal mammary lymphadenopathy; the new manifestation edges in 3.3.</li>
+<li><strong>Pertinent negatives</strong> (3.4, reviewed with the owner, 2026-10-15 and 2026-10-16): new endobronchial lesion, obstructive pneumonitis, pericardial effusion, malignant pericardial effusion, chest wall mass, bone lesion with the bone lesion density element, hepatic lesion (with hepatic mass under it, and likewise renal mass under her renal lesion), and the groupings adrenal abnormality (with adrenal nodule under it) and abdominal abnormality; new distant metastatic disease (S93); new site metastases (pulmonary, pleural, hepatic, adrenal, bone), each a subtype of metastatic disease with the manifestation edges moved down to them (pulmonary metastasis may manifest as pulmonary parenchymal lesion, and as pulmonary nodule, the more frequent case); lung cancer may manifest as endobronchial lesion and may cause obstructive pneumonitis; lung cancer's "may metastasize to" edges with their frequencies (S94; the frequencies are Claude's, illustrative).</li>
+</ul>
+<h3 id="43-anatomy-track-provisional-anatomy-used-here">4.3 Anatomy track (provisional anatomy used here)</h3>
+<ul>
+<li>Lung segments, starting with the anterior segment of the upper lobe of the right lung (RID1308); also in the anatomy gap log.</li>
+<li>The thoracic nodal stations in 3.3: the new locations, the sided forms that RadLex lacks, the is-a edges up to mediastinal lymph node and lymph node (the data has none), the IASLC station as a code on each location, and the <strong>contained-in</strong> hierarchy, which is required (owner, 2026-10-15): the mediastinal compartments and spaces, the supraclavicular region, the axilla, and the parasternal region, none of which the data has below the mediastinum itself. Spaces go in the classic division they fit and otherwise directly in the mediastinum (owner, 2026-10-15).</li>
+<li>Hilar lymph node is its own location, distinct from bronchopulmonary lymph node (owner, 2026-10-15). RadLex lists "hilar lymph node" and the station 10 labels as synonyms of bronchopulmonary lymph node (RID1497 and its sided forms); that is to be corrected, not followed ("RadLex's synonym list is BY FAR the least authoritative POSSIBLE source in this space", owner). SNOMED CT keeps the two apart (53074004, 279816002), and the anatomic locations data places bronchopulmonary lymph node inside the lung. Where bronchopulmonary nodes sit relative to stations 11 to 13 is open.</li>
+<li>IASLC station 1 (low cervical, supraclavicular, and sternal notch) is wider than "supraclavicular lymph node".</li>
+<li>For the pertinent negatives (3.4), four RadLex locations absent from the data: bronchus (RID1249; the data has only the main bronchi), pericardial cavity (RID1408; already requested as "pericardial space"), bone (RID13197, "bone organ", a structure type), and upper abdomen (RID29990, part of the abdomen). All in the anatomy gap log.</li>
+</ul>
+<h3 id="44-result-graph-for-the-owner">4.4 Result graph, for the owner</h3>
+<ul>
+<li>An absent component with no location means none at any location.</li>
+<li>With two anatomic scopes (S99), an Observation's location names the region (a lobe, a segment, the left lung); the tissue type comes from the definition and is not restated.</li>
+<li>Three readings of absence, each resting on a definition fact and adding none: an absent class covers its subtypes (S29); an absent finding rules out a diagnosis whose manifestation it is marked obligate (S95); an absent grouping covers everything under it. "Separate" is the exception edge to the primary (S82, S96).</li>
+<li>The N category, the T and M categories, and the stage group are result-graph statements computed by rules outside the definitions (S85, S86).</li>
+<li>Recommendations are result-graph objects; definitions for them are out of scope for now (S87).</li>
+<li>Background findings (3.7, reviewed with the owner, 2026-10-16): "normal in size" and "normal in caliber" are absent abnormal-size findings (S92); "atherosclerotic calcification" is the finding with the diagnosis it manifests; the plural "calcifications" is one finding with a severity, not a group of individual findings (S89); "within the limits of a non-dedicated study" is a limitation of the exam, to be carried on the Observation or the exam.</li>
+<li>The staging assessment (3.5): an assessment of the lung cancer Observation, with the classification, a category on each axis, and links to the Observations each category rests on. "Presumptive" needs no representation: the result graph already represents the radiologist's assertions (owner, 2026-10-16).</li>
+<li>"No evidence of distant metastatic disease in the chest or upper abdomen" is distant metastatic disease, absent, at those regions. Which site metastases it rules out for this patient depends on the primary, so the rule reads it (S86, S93).</li>
+<li>"No suspicious lytic or sclerotic lesions" read as bone metastasis, absent, at bone; lesions the radiologist judges not suspicious are not reported at all (Claude's reading; accepted by the owner, 2026-10-16).</li>
+<li>"Contralateral" in the impression resolves against the side of the primary; the Observations are the same ones the findings state.</li>
+<li>"Visualized" limits a sweep to the exam's field of view; that is a property of the exam, not of any location.</li>
+</ul></section>
+<footer>Generated from the bundle document 14-lung-staging-demonstration.md on 2026-10-16. Every clinical detail is illustrative.</footer>
+</main>
+</div>
+<button class="theme" type="button" aria-label="Toggle dark mode">Dark</button>
+<script>
+(function(){var b=document.querySelector('.theme'),r=document.documentElement;
+function lab(){var d=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');b.textContent=d==='dark'?'Light':'Dark';}
+try{var s=localStorage.getItem('theme');if(s)r.setAttribute('data-theme',s);}catch(e){}
+lab();b.addEventListener('click',function(){var d=(r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark'?'light':'dark';
+r.setAttribute('data-theme',d);try{localStorage.setItem('theme',d);}catch(e){}lab();});
+document.querySelectorAll('details.mtoc a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').open=false;});});})();
+</script>
+</body>
+</html>
