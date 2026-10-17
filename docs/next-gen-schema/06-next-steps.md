@@ -4,7 +4,7 @@ title: Next Steps and Open Threads
 description: Handoff for whoever picks this up with a clean context - where to start, what exists, what is waiting on the owner, the queue in order, what is half-baked, and which decisions belong to the committee, RadLex, or IHE.
 tags: [next-gen-schema, handoff, next-steps]
 status: draft
-generated: { by: ["human:talkasab", "claude-code/claude-fable-5.1", "codex/gpt-6"], at: 2026-09-15 }
+generated: { by: ["human:talkasab", "claude-code/claude-fable-5.1", "codex/gpt-6", "claude-code/claude-opus-5.5"], at: 2026-09-23 }
 sources:
   - id: live-agenda
     resource: /docs/plans/2026-09-14-structural-decision-agenda.md
@@ -31,15 +31,14 @@ Rewritten 2026-09-04 as a current-state handoff. History is in [`log.md`](log.md
 
 ## 1. Start here
 
-**State on 23 September 2026, for a context starting on examples.** Read this block before anything else in this section; the paragraphs below it are earlier updates kept for provenance.
+**State after the cleanup, 23 September 2026.** Read this block before anything else in this section; the paragraphs below it are earlier updates kept for provenance.
 
-- **The model moved on 16 September.** The owner went through the eleven places where his positions met the reviewer's draft boundaries and decided each one (decision record S53 to S68, and the table in [the reconciliation process](../plans/2026-09-15-reconciliation-process.md) §8). In short: subtypes inherit their parent's elements and edges; a named subtype is the parent with one element value fixed, and the element stays on the parent; a diagnosis is never a subtype of a finding, and family terms get paired finding and diagnosis nodes; two component edges, with a proposed minimum count; present-or-absent things are findings, never elements; descriptors of normal anatomy point at the anatomy node; cardinality on the element; narrowing as an annotation with a proposed strength; measurements as a taxonomy with a "not otherwise specified" top and no assumed method; body region provisionally derived; nodule and mass as siblings with a progression edge. Patient Context and Foundation Context are synonyms for the report plane and the definition plane.
-- **The documents lag the record on purpose.** [03](./03-draft-structures.md), [07](./07-relationship-family.md), [08](./08-worked-examples.md), and the graph files still describe the pre-16-September model (empyema under pleural effusion; no inheritance; one component relationship). They are rewritten only once the reviewer confirms; until then the decision record is the authority on what is current, and every disposition there says "pending joint confirmation".
-- **The note carrying those dispositions to the reviewer** is published (see the log, 16 September) and her answer is awaited. Her draft-boundaries files are in [`draft-boundaries/`](draft-boundaries/) and her alpha in [`alpha/`](alpha/), both her directories.
-- **Where examples are authored is undecided:** her Python specification or our JSON Lines graph, with the other generated. The note asks her view. Until it is answered, an example can be drafted in our graph and pictures, but it will be re-expressed.
-- **The first examples** are the four nodule classes with the part-solid nodule's solid component, then renal cyst with simple and complex subtypes and the mural nodule; the full list is [the punch list](../plans/2026-09-14-example-punch-list.md). The [part-solid nodule plan](../plans/2026-09-08-part-solid-nodule.md) predates the dispositions and must be rewritten before it is executed; its header says which rows changed it.
+- **The reviewer's graph is the base.** Everything the pictures, the site, and the checker read is her definition graph (`alpha/graph/definition-graph.json`, read-only) plus our additions in [`graph/`](graph/README.md), in her line shapes and her ids, merged by `tools/foundation.py` (S69, S73). Our ids come from reserved blocks in her prefixes; `RDE2_` is retired (S72). The documents now describe this model: [03](./03-draft-structures.md), [07](./07-relationship-family.md), [08](./08-worked-examples.md), and [09](./09-mat-and-tree.md) were rewritten in the cleanup, and the "documents lag on purpose" holding pattern of the earlier block is over (S69).
+- **What is hers:** node types, edge names and meanings, the defining value constraint, the two component edges, Measurement as its own type, cardinality on the element, scope with strength and refinement rules, and nearly all of both worked families. **What is ours, pending her reply:** the owner's dispositions of 16 September where they go beyond her build, each marked `proposed-to-reviewer` in the graph: paired finding and diagnosis nodes (S57), the minimum count on `HAS_COMPONENT` (S58), measurement family tops (S60, S61), narrowing strength and added values (S64, S65, declared but not yet used), derived region (S66), and the progression edge between findings (S67). Also ours: the Grouping node type and its two trees, and sex, age, and time course (S31). The note carrying the dispositions is published and her answer is awaited; none of them is agreed with her (S49).
+- **Two consequences to look at with her:** the negation groupings sit in the inheriting taxonomy, so they pass their scope down (perinephric fat stranding also gets kidney; the effusion diagnoses also get pleura); and her build argues against an unqualified pyelonephritis parent, which S57 as applied adds ([08 §2](./08-worked-examples.md)).
+- **To put to the reviewer next:** remainder negation ("Right kidney is otherwise unremarkable") as a grouping Observation absent plus an exception edge to what it does not cover (S82), with the right-kidney figure of the pyelonephritis report as the example. The exception edge is observation-space, ours, and out of scope of her semantic definitions; the ask on her side is only the Grouping node type, which her build lists as unresolved. Her coverage list marks the pattern as not representable; the owner wants it called out because it is a very common report pattern.
+- **The examples thread** (S70, S71): the owner and Claude write [the book of report patterns](13-book-of-report-patterns.md) one example per turn, in JSON Lines on her shapes; its first three entries are drafted, the first with remainder negation (S82) to be put to the reviewer. Three reports exist as fixtures with two-plane pictures, pyelonephritis, pleural effusion, and the part-solid nodule ([08 §4](./08-worked-examples.md)); the next are the renal cyst family with the mural nodule and the group finding of D34, from [the punch list](../plans/2026-09-14-example-punch-list.md).
 - **Working agreements with the owner** are at the top of [the to-do list](../plans/2026-09-10-todo.md): plain words, no row numbers in conversation, no new term without agreement, one item per turn, structure apart from content.
-
 
 **Current update, 15 September (S50–S51):** develop tissue-type and structure-type anatomy scope specifiers and their connections to the location hierarchy; [11 §5](11-anatomy-axis.md#5-anatomy-scope-specifiers-two-families-s50) separates the owner's direction from exploratory connection ideas. The original seven broad agenda questions are withdrawn as framed: Measurement nodes, sided Observation locations, and presence=absent already have working-model answers. Keep OWL mappings, export metadata, and verification in later implementation work. The [live agenda](../plans/2026-09-14-structural-decision-agenda.md) records the corrections; the earlier queue below does not reopen those questions.
 
@@ -57,19 +56,22 @@ Supporting discussion documents:
 4. [`graph/README.md`](graph/README.md) for the canonical form, [`tools/README.md`](tools/README.md) for the scripts and how to look at the pictures.
 
 ```
-python3 docs/next-gen-schema/tools/graph.py check
+python3 docs/next-gen-schema/tools/graph.py check    # the merged graph through foundation.py, and canonical order
 python3 docs/check_bundle.py
 uv run docs/next-gen-schema/tools/build_site.py      # then open site/index.html
 ```
+
+The loader needs NetworkX; the scripts re-run themselves under `uv` when the interpreter lacks it, and the anatomic locations overlay is fetched once into the gitignored `.cache/`.
 
 Plans in `docs/plans/` are working artifacts, not bundle documents; the completed ones are marked so. A separate list of incidental documentation issues is in [`docs/plans/2026-09-03-doc-cleanup-plan.md`](../plans/2026-09-03-doc-cleanup-plan.md); do those in a batch, not as a side effect of other work.
 
 ## 2. What exists
 
-- **The canonical graph** in `graph/*.jsonl`: relationship types, shared elements, anatomy, a concept lookup table with RadLex ids and provisional codes, and two worked families. Validated and normalized by `tools/graph.py`; the six older interim specs are converted in at load time.
-- **Three pictures**, all generated: the mat (one object, one hop out), the tree (an is-a outline), and the report picture (one report in two planes). Committed copies under `diagrams/` are byte-checked.
-- **The site**, gitignored, built on demand: a mat on every finding, diagnosis, and grouping page with hover detail; tree pages with a click layer; every document and note rendered.
-- **Two worked examples** as graph files with report samples, and one report-plane example; their clinical values are Claude's and unreviewed (10 §C).
+- **The merged graph**: her definition graph plus our additions in `graph/*.jsonl` ([README](graph/README.md)), loaded and validated by `tools/foundation.py`; `tools/graph.py` checks canonical order, normalizes, dumps, and reports reach.
+- **Three pictures**, all generated: the mat on any hub (class, element, measurement, anatomic location), the tree, and the two-plane report picture. Committed copies under `diagrams/` are byte-checked against the merged graph (S75).
+- **The site**, gitignored, built on demand: a page for every node saying which source it comes from, a mat on every class, element, measurement, and anatomy page with hover detail, tree pages with a click layer, and a page per report fixture.
+- **The book of report patterns** ([13](13-book-of-report-patterns.md)): each entry a sentence or two of report language, its two-plane picture, the definitions it needs with source and status, and what it proves; three entries so far.
+- **Two worked families** re-expressed on her graph, and three report fixtures; the clinical values we authored are Claude's and unreviewed (10 §C).
 - **The documents**: 00 to 10, `log.md`, `archive/` for superseded material, `explorations/` for the diagram alternatives.
 
 ## 3. Waiting on the owner
@@ -77,7 +79,7 @@ Plans in `docs/plans/` are working artifacts, not bundle documents; the complete
 Only the owner can do these, and they gate the rest.
 
 - **Review the invented clinical content.** Every typicality and specificity on the two mats, every `expected` hint in the hover, the subtype trees, and the exact-versus-close code choices (10 C2 to C8). A pass over the pleural effusion and acute pyelonephritis mats marking what is wrong turns 10 §C from unreviewed to reviewed.
-- **Rule on four structural defaults** that shape the graph: scope and context propagating down subtypes at render time (S13); non-imaging causes as elementless Diagnosis nodes (S14); whether the `expected` property stays in the graph at all (S15); whether the causal pair takes typicality (S18, and [07 §7](./07-relationship-family.md) question 2).
+- **Structural defaults, as the cleanup left them:** propagation down subtypes is settled by inheritance (S55); non-imaging causes remain Diagnosis nodes, now in her form (S14, her `no_imaging_elements`); the `expected` property was dropped with our causal edges (S15); the causal pair takes typicality in her build (S18).
 - **Report-plane follow-ups** from the 2026-09-03 example: a certainty vocabulary for `confidence` (S26 carries the phrase verbatim for now); the observation-space relationship type list, including the provisional `SUPPORTS` and `ASSOCIATED_WITH` (S24, S25); how compound severity phrases such as "mild-to-moderate" map to the ordered values (S23).
 - **[07 §7](./07-relationship-family.md) questions 1, 3, 4, and 5**: association strength on `OCCURS_WITH`; `typicality: excluded` on a `MAY_MANIFEST_AS` edge; the conditionality fork; whether relation types carry mappings to their prior-art counterparts.
 - **The ten-exemplar-sets request** and the workflow push from the [20 August call](../../notes/working-group-call-2026-08-20-extract.md) remain outstanding.
@@ -87,9 +89,9 @@ Only the owner can do these, and they gate the rest.
 
 Each item says what it breaks or proves. Take them in order unless the owner reorders.
 
-1. **Part-solid pulmonary nodule with a solid component.** The `solid component` class (`RDE2_000130`) is referenced but not defined; define it, bind its size, and write the two-Observation report end to end. It exercises `MAY_HAVE_COMPONENT`, the sub-finding report pattern of [03 §5](./03-draft-structures.md), and the subtype-versus-condition question of the [25 August exchange](../../notes/review-exchange-2026-08-25-extract.md), the most contested structural issue still open. Third mat, and the first where the report picture matters as much as the class picture. Plan: [`docs/plans/2026-09-08-part-solid-nodule.md`](../plans/2026-09-08-part-solid-nodule.md); it lists what the [viewer review](../../notes/viewer-review-2026-09-08.md) changed for this item.
+1. **Closed, 23 September:** the part-solid nodule is her classes plus the proposed minimum count, and its report is a fixture ([08 §4](./08-worked-examples.md)); what remains is its entry in the book of report patterns (S70). As first written: **Part-solid pulmonary nodule with a solid component.** The `solid component` class (`RDE2_000130`) is referenced but not defined; define it, bind its size, and write the two-Observation report end to end. It exercises `MAY_HAVE_COMPONENT`, the sub-finding report pattern of [03 §5](./03-draft-structures.md), and the subtype-versus-condition question of the [25 August exchange](../../notes/review-exchange-2026-08-25-extract.md), the most contested structural issue still open. Third mat, and the first where the report picture matters as much as the class picture. Plan: [`docs/plans/2026-09-08-part-solid-nodule.md`](../plans/2026-09-08-part-solid-nodule.md); it lists what the [viewer review](../../notes/viewer-review-2026-09-08.md) changed for this item.
 2. **Patterns as an authoring guide and a lint rule** (10 S5 to S7). A page saying what a lesion, mass, process, and abnormality class looks like at a location, which elements it binds, and which relationship shape it carries; and a checker rule that flags a class named `<organ> lesion` departing from it. Nothing in the graph.
-3. **Migrate the six interim specs into `graph/`**, make `render_neighborhood.py` read the graph, delete `spec_to_graph.py`. The dossier pictures then come from the same source as everything else.
+3. **Closed, 23 September:** the six interim specs, `render_neighborhood.py`, and `spec_to_graph.py` are retired to the [archive](archive/2026-09-23-interim-specs/index.md), and mats on element, measurement, and anatomy hubs replace the dossiers (S74).
 4. **Upper abdominal abnormality**: negation propagation over `SUBTYPE_OF`; the test case for [00 Issue A](./00-current-understanding.md) and the closed-world assumption, now that grouping nodes bind presence (S29).
 5. **Lung cancer staging**: the stage as an assessment with T, N, and M as component assessments, each `INTERPRETED_FROM` specific finding bindings and never restating their values. Nested assessments and reified binding targets at scale.
 6. **Artery as a structure-type binding** (`artery HAS_ELEMENT diameter`). **Blocked** on the is-a relation landing in AnatomicLocations.org ([04](./04-anatomy-gaps.md)).
@@ -102,13 +104,11 @@ Sources to draft examples from: the corresponding OIFM models, treated as drafts
 
 ## 5. Half-baked in the model
 
-- **Identifiers are made up.** Every `RDE2_` id was invented on the spot with no registry; the validator's uniqueness check across `graph/` is the interim registry. The canonical samples in [03 §6.2](./03-draft-structures.md) still show `FC-`/`DE-` placeholders and a `required` property; regenerate them from `graph.py dump`.
-- **Canonical form syntax.** JSON Lines is implemented; the choice among JSONL, Turtle, and OWL functional syntax ([00 Issue D](./00-current-understanding.md)) remains open, but there is now something to convert from.
-- **The `expected` property** on causal edges is loose text keyed by element name (S15). If it stays, decide whether it becomes structured.
-- **Subtype propagation** remains open for the foundation (S49). Our initial proposal uses direct definition assertions without automatic propagation; S3/S13 record the earlier prototype instructions, not a final rejection of inheritance in the integration discussion. See ST01 in [the structural comparison](12-alpha-structural-comparison.md).
-- **`SUBTYPE_OF` reused as the anatomy is-a edge** (S27) is a convenience that should be confirmed or replaced with the upstream relation when AnatomicLocations.org ships one.
-- **Illustrative binders** on the `severity` and `size (mean diameter)` dossiers name classes that do not exist (lymph node, liver lesion, spinal canal stenosis, pulmonary edema). Replace them as real classes appear.
-- **Value definitions are paraphrases** in the thyroid and pulmonary specs, not committee-grade wording.
+- **Identifiers are in her scheme from reserved blocks** (`FC-9xxxxx` and so on, S72), recorded in the [graph README](graph/README.md) as the interim registry, to be renumbered when our additions merge into her specification. The loader rejects duplicates and any shadowing of her ids.
+- **Canonical form.** Her JSON line shapes are ours; the base is her file and our files are additions and overlays (S73). Whether examples are authored long-term in her Python specification or our lines is open with her (S71).
+- **The negation groupings in the inheriting taxonomy** pass their scope to everything under them (§1); decide with her whether groupings join `SUBTYPE_OF` or get their own edge.
+- **Narrowing strength, added values, and value wording** (S64, S65) are declared on `HAS_DATA_ELEMENT` and drawn by the mat, but no binding uses them yet; how an added value is identified, given that every value belongs to one element, is open with the proposal.
+- **Value definitions are her paraphrases or ours**, not committee-grade wording.
 - **Binding strength on `rdfs:range`** and whether multi-select elements bind differently: both open in [03 §2](./03-draft-structures.md).
 - **RadLex gaps surfaced** and not yet proposed upstream: striated nephrogram, perinephric fat stranding, chylothorax; `pleural space` (RID1363) for AnatomicLocations.org.
 
@@ -117,10 +117,10 @@ Sources to draft examples from: the corresponding OIFM models, treated as drafts
 **Committee** ([00 §8](./00-current-understanding.md) has the full issues list):
 - Issue A: does `is-a` carry inference, and is the negation sweep's closed-world assumption a property of the Grouping node type (10 S8)?
 - Issue B: OWL classes versus SKOS-style individuals (punning is the likely escape).
-- Issue E remainder: whether the `RDE2_` space is partitioned for distributed minting, and what the URI base is (needs the RadElement operators).
+- Issue E remainder: how ids are minted in a distributed way now that ours come from reserved blocks in the reviewer's prefixes (S72), and what the URI base is (needs the RadElement operators).
 - Presence as the set's own value or as its first child (IDR asks; [`notes/ihe-idr-extract.md` §8](../../notes/ihe-idr-extract.md)).
 - The normal-structure proposal ([01 §3.1](./01-what-the-vocabulary-must-express.md)) is the owner's; it still needs to be worked through with others.
-- Whether two node types, Finding and Diagnosis, are still warranted now that only relationship sourcing separates them ([07](./07-relationship-family.md) framing; a Claude observation).
+- Whether two node types, Finding and Diagnosis, are still warranted: settled for now in the reviewer's favour, with paired nodes for family terms (S57, pending joint confirmation).
 
 **RadLex / AnatomicLocations.org**:
 - The anatomy substrate is the anatomic locations file behind the `anatomic-locations` package, an overlay on RadLex and the basis of the RadLex anatomy axis going forward (10 S37; [11](./11-anatomy-axis.md)). The is-a relation and structure-type nodes are the major shortcoming, with a derived interim layer as to-do item 11; the node request list in [04](./04-anatomy-gaps.md) goes to the RadLex track regardless.
@@ -137,3 +137,4 @@ Sources to draft examples from: the corresponding OIFM models, treated as drafts
 - A Dependabot alert exists on the repository, almost certainly `astro-docs/` dependencies; unrelated to this work.
 - The raw committee material lives in gitignored `raw_sources/`, alongside `raw_sources/denylist.txt` which the checker uses for the name sweep. Neither is in git; do not re-add them.
 - The gitignored `.preview/` directory holds the agents' working copies of the diagram alternatives; the kept copies are under `explorations/`. It can be deleted.
+- `tools/foundation.py` needs NetworkX; `tools/requires.py` re-runs a script under `uv` when it is missing, and the checker does the same for the tools it calls. A project environment with NetworkX would remove the indirection.
