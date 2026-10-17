@@ -1,10 +1,10 @@
 ---
 type: Draft Specification
 title: Draft Structures for Worked Examples
-description: The vocabulary as a graph — node types, the edge catalog, a standard neighborhood visualization, and the two flat serializations (review form and canonical form) — written to make worked examples possible.
+description: The vocabulary as a graph on the reviewer's foundation - her node types plus Grouping and Concept, the edge catalog from relationships.jsonl, elements and values under the dispositions, the mats that replace the dossiers, the report plane, and the canonical form as her definition graph plus our additions.
 tags: [next-gen-schema, cde, draft, examples, graph]
 status: draft
-generated: { by: ["human:talkasab", "claude-code/claude-fable-5", "codex/gpt-5", "codex/gpt-6"], at: 2026-09-15 }
+generated: { by: ["human:talkasab", "claude-code/claude-fable-5", "codex/gpt-5", "codex/gpt-6", "claude-code/claude-opus-5.5"], at: 2026-09-23 }
 sources:
   - id: structural-decisions
     resource: /docs/plans/2026-09-14-structural-decision-agenda.md
@@ -45,6 +45,8 @@ sources:
 
 **Status:** Strawman — a shape concrete enough to write examples against, so modelling arguments happen over real cases instead of in the abstract.
 
+**Rebuilt on the reviewer's foundation, 23 September 2026 (S69).** The node types, edge names, and line shapes are now hers; her definition graph is the base and our [graph files](graph/README.md) add only what hers lacks. The owner's dispositions of 16 September (S53 to S67) are layered on where they go beyond her build, each marked in the graph as proposed to the reviewer and pending joint confirmation (S49); none of them is agreed with her. Where a passage below described the older model, it now says what changed and which disposition changed it. The paragraphs dated 14 and 15 September are kept for provenance.
+
 **Current clarification (S50–S51, 15 September):** develop tissue-type and structure-type anatomy scope families and their connections to the location hierarchy; exact node/edge representation remains open ([11 §5](11-anatomy-axis.md#5-anatomy-scope-specifiers-two-families-s50)). Measurements are represented by Measurement nodes. Observations specify sided locations and may point to a FindingClass with a component value referencing the presence DataElement and value "absent." These existing model answers are not new structural questions; no example artifacts are migrated by this documentation update.
 
 **Integration status (S49):** these structures capture our working ideas and prototype choices, not a settled model to impose on the reviewer's alpha. Inheritance, finding/diagnosis type organization, and components remain proposals for discussion; the [live agenda](../plans/2026-09-14-structural-decision-agenda.md) records the current framing.
@@ -55,24 +57,27 @@ sources:
 
 ## 1. Nodes
 
-**Categorization choice (S30/S46):** represent a particular distinction either as a categorizing DataElement on a class or as a taxonomy of named classes. With parent A and subtypes B, C, D representing the distinction, do not also bind the categorizing element E. Other descriptors remain available as explicit bindings. Different contexts may choose different models; neither choice introduces inheritance.
+**Categorization choice (S30/S46), superseded in part by S56:** represent a particular distinction either as a categorizing DataElement on a class or as a taxonomy of named classes. With parent A and subtypes B, C, D representing the distinction, do not also bind the categorizing element E. Other descriptors remain available as explicit bindings. Different contexts may choose different models; neither choice introduces inheritance.
 
-**Decision update, 14 September (S39):** Measurement is distinct from DataElement. A DataElement explicitly distinguishes an ordered from an unordered value set; display order alone does not establish semantic ordering. Measurement method is optional and unspecified by default. The tables below reflect this distinction; older quantitative-element examples and their rendered artifacts remain unmigrated. Measurement binding names and serialization details are not decided here.
+**Decision update, 14 September (S39):** Measurement is distinct from DataElement. A DataElement explicitly distinguishes an ordered from an unordered value set; display order alone does not establish semantic ordering. Measurement method is optional and unspecified by default. The tables below reflect this distinction; older quantitative-element examples and their rendered artifacts remain unmigrated. Measurement binding names and serialization details are not decided here. (Since 23 September: the binding is her `HAS_MEASUREMENT`, and an unstated method is the family top, S60 and S61.)
 
-| Node type | Carries (scalars only) | Owned by |
+| Node type | Carries | Source |
 |---|---|---|
-| **FindingClass** | id, name, definition, typed synonyms, `entity_type`, version, status | us — ids from the shared `RDE2_NNNNNN` namespace ([00 Issue E](./00-current-understanding.md)); samples here still show the older `FC-`/`DE-` placeholders |
-| **Diagnosis** | as FindingClass, without `entity_type` | us — separate node type agreed 2026-08-25 ([exchange §1](../../notes/review-exchange-2026-08-25-extract.md)). With the taxonomy unrestricted (10 S1) and no obligations on node types (10 S4), what still distinguishes Diagnosis from FindingClass is only which relationship types it can source, `MAY_MANIFEST_AS` above all ([07](./07-relationship-family.md)); a Claude observation, not a decision. Shares one taxonomy with FindingClass ([10 S1](./10-decision-record-2026-09-02.md)) |
-| **Grouping** | id, name, definition | us — the negative-only nodes (`renal abnormality`) that sit above findings and diagnoses alike; added 2026-09-02 ([10 S8](./10-decision-record-2026-09-02.md)) |
-| **DataElement** | id, name, definition, typed synonyms, cardinality, explicit ordered/unordered value-set distinction, version, status | us |
-| **Measurement** | id, name, definition, quantity type, permitted units, optional method (unspecified by default), version, status | us — separate definition type accepted in S39 |
-| **AssessmentScheme** | its own identity and descriptive metadata; descriptive dimensions are linked ordinary DataElements, not scalar fields or one flattened category list | separate definition type accepted in S40; ordinary DataElements settled by S41; binding names remain open |
-| **Value domain** | whether ordered | the element's own enumerated domain (ISO 11179 *value domain*; `owl:oneOf` of its Values) — owned by the element, not separately identified |
-| **Value** | id = `{element id}.{n}`, name, machine value = slug of the name, definition | us — first-class: an ISO 11179 *permissible value*; own index codes (LOINC LA codes fit here). Ids derive from the element (`RDE2_000001.0`, `.1`, …), so a value belongs to exactly one element; scale reuse is element reuse |
-| **RelationshipType** | name, inverse or symmetric, whether transitive | us |
-| **AnatomicLocation** | RID, name, laterality triad | the pinned anatomic-locations overlay on RadLex (S37); direct binding subject for DataElements and Measurements (S43) |
-| **Concept nodes** | Etiology, BodyRegion, Subspecialty, Modality, AgeStage, TimeCourse — the OIFM metadata vocabularies, each value one shared node | us, seeded from OIFM |
-| **Observation** | a claim in one report | **the grammar (IHE IDR)** — drawn here only to show consumption |
+| **FindingClass** | id, name, definition, typed synonyms, `defined_concept`, `bindings`, version | hers (`FC-`); ours from the `FC-9xxxxx` block (S72) |
+| **Diagnosis** | as FindingClass | hers (`DX-`); ours from `DX-9xxxxx`. A diagnosis is never a subtype of a finding; a family term such as pleural effusion or renal lesion gets a finding node and a paired diagnosis node joined by `MAY_MANIFEST_AS` (S57, which supersedes the cross-label subtyping of S1) |
+| **Grouping** | id, name, definition | ours only (`GR-9xxxxx`): the negative-only nodes (`renal abnormality`) of the negation sweep (S8, S29). Her build lists Grouping as unresolved, not rejected |
+| **DataElement** | id, name, definition, `select_cardinality` (single or multi, on the element, S63), `bindings` | hers (`DE-`); ours from `DE-9xxxxx` |
+| **Value** | id, name, value, definition, `bindings` | hers (`V-`); every value belongs to exactly one element through `HAS_VALUE`, ranked on all values or none |
+| **Measurement** | id, name, definition, `quantity_kind`, `permitted_units`, `method` | hers (`MS-`); ours from `MS-9xxxxx`, including the family tops whose method is "not otherwise specified" (S60) |
+| **AssessmentScheme** | issuing authority, version, scope, categories | hers (`AS-`) |
+| **AnatomicLocation** | the RadLex RID and its label | native RadLex; the anatomic locations overlay supplies sided ids and the unsided, part-of, and contained-by relations (S53) |
+| **AnatomicRefinementRule** | the scope it narrows, a taxonomy root, root and descendant inclusion | hers (`ARR-`) |
+| **Etiology** · **Modality** · **Subspecialty** | name, definition, `bindings` | hers; they replace our concept rows for etiology, modality, and subspecialty |
+| **Concept** | name, definition, `scheme` | ours only (`CN-9xxxxx`): sex, age, and time course, which her build defers (S31) |
+| **RelationshipType** | domain, range, inverse, symmetric, props | [`graph/relationships.jsonl`](graph/README.md): hers, widened where a disposition needs it, plus ours |
+| **Observation** | a claim in one report | the report plane (§5), not part of the definition graph |
+
+**What changed (S55 to S65).** The earlier text of this section said a subtype carries only what is asserted on it (S3, S13) and that a distinction is either an element or a taxonomy, never both (S30, S46). Under her rules, which the owner took on 16 September, a subtype inherits every element, measurement, and edge of its parent, may add and narrow, and cannot drop (S55); a named subtype is the parent with one value of the parent's element fixed by `HAS_VALUE_CONSTRAINT`, and the element stays on the parent (S56). Measurement is its own type (S39, now hers), and measurements form a taxonomy of their own under a top per family (S60). Cardinality is declared on the element, not at the point of use (S63; S44 is shelved).
 
 Identity metadata every owned node also carries: index codes, contributors, references, exemplar images with rights (all from the current schema). Status *history* lives in the separate event log, not on nodes ([00 §4](./00-current-understanding.md), topic 6).
 
@@ -82,11 +87,11 @@ Identity metadata every owned node also carries: index codes, contributors, refe
 
 **Scope combinations (S48):** a plain list of anatomic scope targets matches any one by default (OR). Explicit combinations must also support matching multiple conditions together (AND). Named anatomy targets remain available; no particular grouping syntax or unlimited Boolean language is selected. Combining conditions is separate from choosing which taxonomy or containment paths satisfy each condition, and does not propagate bindings.
 
-**Direct anatomy bindings (S43):** AnatomicLocation can link directly to DataElements and Measurements. A normal anatomical descriptor does not require a FindingClass. This adds an explicit requirement for anatomy-to-Measurement bindings; their relationship name and serialization remain open. It does not create inherited edges or settle new scope traversal rules.
+**Direct anatomy bindings (S43), restated by S62:** in her form, a descriptor of a normal structure is a Measurement or DataElement `SCOPED_TO` the anatomy node, and no edge is written on the anatomy node itself (§9). The paragraph as first written: AnatomicLocation can link directly to DataElements and Measurements. A normal anatomical descriptor does not require a FindingClass. This adds an explicit requirement for anatomy-to-Measurement bindings; their relationship name and serialization remain open. It does not create inherited edges or settle new scope traversal rules.
 
-**Binding restriction (S42):** a FindingClass's edge to a DataElement may specify that only a subset of the element's permissible values applies to this use. The shared element retains its full domain, and other bindings remain unchanged. This is part of the definition's meaning, not merely a presentation filter; it does not propagate to subtypes. The property name and serialization are not chosen here.
+**Binding restriction (S42), qualified by S64 and S65:** narrowing is her `narrow` annotation on `HAS_DATA_ELEMENT`, with enforcement left to tooling; the proposed `narrow_strength` shades it from hint to absolute restriction (S64), and the proposed `added_values` and `value_wording` let a use add values or give class-specific wording without changing the shared element (S65). A narrowing never reduces an element to one value; one value is a subtype's defining condition (S56). The paragraph as first written: a FindingClass's edge to a DataElement may specify that only a subset of the element's permissible values applies to this use. The shared element retains its full domain, and other bindings remain unchanged. This is part of the definition's meaning, not merely a presentation filter; it does not propagate to subtypes. The property name and serialization are not chosen here.
 
-**Cardinality proposal (S44, not finalized):** DataElement carries default selection cardinality, with possible adjustment on an individual binding edge. Whether an adjustment may broaden as well as narrow the default remains open. Selection cardinality is distinct from value ordering, component counts, and required report fields; no serialization or validation behavior is chosen here.
+**Cardinality proposal (S44), shelved by S63:** cardinality is declared on the element. The proposal as first written: DataElement carries default selection cardinality, with possible adjustment on an individual binding edge. Whether an adjustment may broaden as well as narrow the default remains open. Selection cardinality is distinct from value ordering, component counts, and required report fields; no serialization or validation behavior is chosen here.
 
 **Modality distinctions (S45):** preserve three different statements:
 
@@ -98,19 +103,34 @@ Identity metadata every owned node also carries: index codes, contributors, refe
 
 An intrinsic descriptor limitation is a hard limit, not an adjustable default. A binding-specific statement must not change the descriptor's meaning in other bindings. **S47 settles omission:** no modality constraint means no information, not applicability on all modalities. Omission alone is not a negative applicability assertion either, and does not erase other explicit constraints. Exact relationships, conflict handling, and encoding remain open; no reporting obligations or inherited definition relationships are introduced.
 
-| Edge | From → To | Properties on the edge | Why |
+The catalog is [`graph/relationships.jsonl`](graph/README.md); the loader rejects an edge whose type, endpoints, or props it does not declare. Every edge is a line of its own with an id and a version block.
+
+| Edge | From → To | Props | Source |
 |---|---|---|---|
-| `HAS_ELEMENT` | FindingClass **or AnatomicLocation** → DataElement | own id, contextual note (a `required` flag was carried here until 2026-09-02 and removed: there is no such thing as a required element, [08 §2](./08-worked-examples.md)) | the decoupling decision; this is the binding edge [00 §6](./00-current-understanding.md) says needs a name. Bound to a location it describes a normal structure (§9); a subtype may satisfy the binding's subject by subsumption, but no edge is copied |
-| `rdfs:range` | DataElement → its value domain | — | the domain is an `owl:oneOf` enumeration of the element's Values (FHIR: a *binding*; 11179: an enumerated value domain) |
-| `skos:member` | value domain → Value | rank (if ordered) | 11179: permissible values; `skos:OrderedCollection` carries ordinality |
-| `SCOPED_TO` | FindingClass → AnatomicLocation | `kind` (structure/region/type), `strength` | anatomic scope guidance [01 §2](./01-what-the-vocabulary-must-express.md) |
-| `rdfs:subClassOf` | FindingClass → FindingClass | — (transitive ⟨?⟩) | the is-a of [00 Issue A](./00-current-understanding.md); written `SUBTYPE_OF` informally; never propagates another outgoing edge |
-| `MAY_HAVE_COMPONENT` · `MAY_CAUSE` · `MAY_REPRESENT` · `INTERPRETED_FROM` · `ASSESSED_BY` · `OCCURS_WITH` · `ADJACENT_TO` · `MAY_BE_RELATED_TO` | FindingClass ↔ FindingClass | **own id** (`RDE2_…`), provenance, approval status, strength ⟨?⟩ | typed relationships, [00 §4](./00-current-understanding.md) topic 5; identified so a report-level relationship can cite the potential it expresses (§5) |
-| `HAS_ETIOLOGY` · `IN_REGION` · `IN_SUBSPECIALTY` · `SEEN_ON` · `AGE_*` · `TIME_COURSE` | FindingClass → concept node | — | discoverability: "every malignant finding" is a traversal |
+| `SUBTYPE_OF` | FindingClass, Diagnosis, Measurement, or Grouping → the same type or a Grouping | status | hers, widened to diagnoses (S57), measurements (S60), and groupings; strict monotonic inheritance (S55) |
+| `HAS_DATA_ELEMENT` | FindingClass, Diagnosis, Grouping → DataElement | modality, narrow, note; proposed `narrow_strength`, `added_values`, `value_wording` | hers; the proposed props are S64 and S65 |
+| `HAS_VALUE` | DataElement → Value | rank, exclusive | hers |
+| `HAS_VALUE_CONSTRAINT` | FindingClass → Value | element, defining, note | hers; a subtype's defining value (S56) |
+| `HAS_MEASUREMENT` | FindingClass → Measurement | proposed `recommended` | hers; `recommended` names the preferred specific measurement under a family top (S61) |
+| `HAS_MEASUREMENT_COMPONENT` · `DERIVED_FROM_MEASUREMENT` | Measurement → Measurement | | hers |
+| `HAS_COMPONENT` | FindingClass → FindingClass | proposed `min_count` | hers: the whole must have the part; the minimum count is S58 |
+| `COMPONENT_OF` | FindingClass → FindingClass | | hers: the part occurs only in that whole |
+| `SCOPED_TO` | FindingClass, Diagnosis, Grouping, DataElement, Measurement → AnatomicLocation | kind, strength | hers; checked by walking the overlay's relations (S53) |
+| `HAS_ANATOMIC_REFINEMENT_RULE` · `REFINES_SCOPE` · `TARGET_TAXONOMY_ROOT` | FindingClass → rule → AnatomicLocation | include_root, include_descendants | hers |
+| `MAY_MANIFEST_AS` | Diagnosis → FindingClass | typicality, specificity | hers |
+| `MAY_CAUSE` | Diagnosis → Diagnosis or FindingClass | typicality, note | hers |
+| `MAY_PROGRESS_TO` | Diagnosis → Diagnosis; FindingClass → FindingClass | note | hers between diagnoses; between findings it is the identity-preserving edge of S67, proposed |
+| `OCCURS_WITH` | FindingClass ↔ FindingClass; Diagnosis ↔ Diagnosis | | hers; symmetric |
+| `ASSESSED_BY` | FindingClass, Diagnosis → AssessmentScheme | | hers |
+| `INTERPRETED_FROM` | FindingClass, Diagnosis → Measurement or a binding edge | note | ours; her build lists it as considered and not adopted |
+| `SEEN_ON` · `IN_SUBSPECIALTY` · `HAS_ETIOLOGY` | class → Modality, Subspecialty, Etiology | | hers |
+| `SEX` · `AGE_APPLICABILITY` · `TIME_COURSE` | FindingClass, Diagnosis → Concept | | ours; her build defers them (S31) |
+
+Every edge type also takes `status` (`proposed-to-reviewer` or `pending-confirmation`, S73). Retired with the cleanup: `HAS_ELEMENT` (now her `HAS_DATA_ELEMENT`), `member` (her `HAS_VALUE`), `exactMatch` and `closeMatch` (codes are her `bindings` list on the node), `MAY_HAVE_COMPONENT` (her two component edges, S58), `IN_REGION` (region is derived from scope, S66), and `MAY_BE_RELATED_TO`.
 
 Binding-local properties motivate the formalism question ([00 Issue D](./00-current-understanding.md)): the permitted-value subset belongs to the binding, not to either endpoint alone. The older `required` example is invalid under S9. The formal representation remains a separate decision.
 
-**Since 2026-09-02** ([08](./08-worked-examples.md)): `INTERPRETED_FROM` runs from any FindingClass or Diagnosis that interprets a measurement, not only from assessments; `HAS_ELEMENT` edges that must be cited carry `RDE2_` ids (the binding-identity question of [06 §4](./06-next-steps.md), resolved); the causal pair carries `typicality` and a proposed `expected` property of value hints; and the canonical form of §6.2 exists as [`graph/`](graph/README.md), read by the validator, the constellation renderer, and the site builder.
+**Since 2026-09-02** ([08](./08-worked-examples.md)), kept for provenance; the `RDE2_` ids, `HAS_ELEMENT`, and the `expected` hints it mentions are retired by the cleanup: `INTERPRETED_FROM` runs from any FindingClass or Diagnosis that interprets a measurement, not only from assessments; `HAS_ELEMENT` edges that must be cited carry `RDE2_` ids (the binding-identity question of [06 §4](./06-next-steps.md), resolved); the causal pair carries `typicality` and a proposed `expected` property of value hints; and the canonical form of §6.2 exists as [`graph/`](graph/README.md), read by the validator, the constellation renderer, and the site builder.
 
 ### 2.1 Plain values versus formal relationships
 
@@ -121,8 +141,8 @@ The test, applied uniformly: **if the target has its own identity and governance
 | name (`skos:prefLabel`), definition (`skos:definition`) | is-a (`rdfs:subClassOf`); element bindings (`HAS_ELEMENT`) |
 | machine value string — the slugified name (11179 *representation*), numeric bounds | element → its value domain (`rdfs:range`); domain → Value (`skos:member`) |
 | `entity_type` — closed schema enum, values carry no metadata of their own | anatomic scope; etiology, region, subspecialty, modality, sex, age, time course |
-| units — UCUM literal codes | quantity type — a governed shared node that implies the units |
-| version, status (history in the event log) | index codes as `skos:exactMatch`/`closeMatch` — mapping to an external concept is a relationship, not a string pair |
+| units — UCUM literal codes | quantity type — a governed shared node that implies the units (her `quantity_kind` is a literal for now) |
+| version, status (history in the event log) | index codes — each an entry in her `bindings` list with system, code, the source's own label, the SKOS match, and the release; mapping to an external concept is still a relationship, carried on the node |
 | `required`, binding strength, rank, scope kind/strength — properties **on edges** | contributors (`dcterms:contributor`), references, exemplar images |
 
 Two entries sit on the line and are expected to migrate: **typed synonyms** (a label carrying its own type is what SKOS-XL models as a label node) and **measurement method** (a literal until two elements share one, at which point it has become a reusable governed thing and gets promoted — the same force that turned laterality from a DataElement into structure on the AnatomicLocation node).
@@ -133,35 +153,31 @@ Two entries sit on the line and are expected to migrate: **typed synonyms** (a l
 
 ---
 
-## 3. The object view: a FindingClass is its gathered edges
+## 3. The object view: every hub is its gathered edges
 
-![The pulmonary nodule FindingClass as an object dossier](diagrams/fc-neighborhood.svg)
+A node is best read as **one object gathering its edges**, and the mat draws it that way ([09](./09-mat-and-tree.md)): the object in full, and everything one relationship away as a card in a container named for the relationship. Since the cleanup the mat reads the effective definition, so a subtype shows what it inherits, marked with where it comes from (D36), and a defining value sits as a badge in the title:
 
-A FindingClass is best read as **one object gathering its edges**. Each section of the card is one relationship type doing the gathering — `SUBTYPE_OF`, `SCOPED_TO`, `HAS_ELEMENT`, `MAY_REPRESENT`, `ASSESSED_BY`, and the context edges — and each entry inside a section is a **typed reference to a shared node** (color = node type: blue FindingClass, green DataElement, amber AnatomicLocation, slate concept). The networked-ness is in the references, not in drawn spaghetti: `presence` here is the same node every other class binds (§4), and `lung` is a pointer into the anatomy graph.
+![The part-solid pulmonary nodule: attenuation fixed as its defining value, elements and measurements inherited from pulmonary nodule, the solid component it must have](diagrams/mat-part-solid-pulmonary-nodule.svg)
 
-**Elements are either referenced or defined in place.** A class binds an **existing** element by id (`→ existing element RDE2_000001 · shared`, drawn with a dashed border), or it **defines a new element inline** with its full richness — id, definition, every value with its derived id, slug, definition, and codes, or quantity type, units, and method. The thyroid example does both: `presence` and `size (3 axes)` are references; the five TI-RADS descriptors are defined here. In the canonical form the distinction disappears — every element is a node and every binding an edge — so "inline" is an *authoring* convenience for the review form, and an agent applying edits turns an inline definition into a new element node plus a binding.
+Renal cyst is the same pattern with composition as the categorizing element; simple and complex renal cyst are its defined subtypes:
 
-**This view is generated, not drawn.** [`tools/render_neighborhood.py`](tools/render_neighborhood.py) takes a small JSON graph view ([`examples/pulmonary-nodule.neighborhood.json`](examples/pulmonary-nodule.neighborhood.json)) and emits the card — so every FindingClass gets the same visualization for free, and eventually straight from a graph query. Same template, different spec — and the specs are interim: they now carry essentially the full class content, so once the canonical form (§6.2) exists, the renderer reads that and the parallel spec format disappears. Same template, different spec:
+![The renal cyst mat](diagrams/mat-renal-cyst.svg)
 
-![The thyroid nodule FindingClass — same template](diagrams/thyroid-neighborhood.svg)
+### 3.1 Drilling into an element, a measurement, and an anatomic location
 
-### 3.1 Drilling into a shared element
+The mats on other hubs replace the object dossiers of August (retired with their specs to the [archive](archive/2026-09-23-interim-specs/index.md), S74). An element's mat shows its values in rank order and every class that binds it, with narrowing marked; a measurement's mat shows its family; an anatomic location's mat shows what is scoped to it, which is how one finds what can be said about a structure (S62).
 
-The same object-dossier treatment for a DataElement, with the sections an element actually has: its value domain (`rdfs:range` → `skos:member` values, each with derived id, slug value, definition, codes with source terms), **who binds it** with the per-binding `required`, and its mappings.
+`presence`, the shared element nearly every class binds (§4):
 
-`presence` — the canonical shared element, five values (including `possible` for hedged positives) and five binders:
+![The presence element mat](diagrams/mat-presence.svg)
 
-![presence DataElement dossier](diagrams/de-presence.svg)
+`mean diameter`, her measurement, now under the single-dimension family top (S60), and recommended by pulmonary nodule (S61):
 
-`severity` — an **ordered** value domain with ranks; the scale is reused by binding this one element from many classes:
+![The mean diameter measurement mat](diagrams/mat-mean-diameter.svg)
 
-![severity DataElement dossier](diagrams/de-severity.svg)
+`kidney`, with the findings, diagnoses, grouping, and measurement scoped to it and its neighbours in the anatomic locations overlay:
 
-`size (mean diameter)` — an older quantitative-element example, to become a Measurement under S39: quantity type, UCUM units, range, and an optional method ([01 §4.3](./01-what-the-vocabulary-must-express.md)). The existing diagram below has not been regenerated:
-
-![size (mean diameter) DataElement dossier](diagrams/de-size-mean-diameter.svg)
-
-Specs: [`examples/presence.element.json`](examples/presence.element.json), [`severity.element.json`](examples/severity.element.json), [`size-mean-diameter.element.json`](examples/size-mean-diameter.element.json); the same generator renders both node types. The FindingClass header now also carries the non-edge properties — id, version, status, typed synonyms — and a `MAPPINGS` section for its `skos:exactMatch` codes.
+![The kidney anatomic location mat](diagrams/mat-kidney.svg)
 
 ## 4. Reuse is in-degree
 
@@ -173,25 +189,29 @@ Specs: [`examples/presence.element.json`](examples/presence.element.json), [`sev
 
 ![Observations in one report pointing into the vocabulary graph](diagrams/two-planes.svg)
 
+The report plane is the **Patient Context** and the definition plane the **Foundation Context**, the owner's terms (S68); the two-plane picture titles its bands that way (D35). The report line shapes below are specified in the docstring of `tools/render_report.py`; the three fixtures are [pyelonephritis](examples/pyelonephritis.report.jsonl), [pleural effusion](examples/pleural-effusion.report.jsonl), and [the part-solid nodule](examples/part-solid-nodule.report.jsonl). An Observation's `values` are keyed by DataElement id and its `measurements` by Measurement id with number and unit; each element named must be in the subject's effective definition, and a value fixed by a defining constraint may be stated only if it equals the fixed value (S56).
+
 Observations (grammar, new nodes every report) are small stars of pointers into the vocabulary (shared, versioned, committee-governed). Each Observation records what it is (`subject`, pointing to a FindingClass, Diagnosis, or Grouping), where it is (`location`, pointing to an AnatomicLocation), a compact map of data-element pointers to values (`values`), the exact report text it came from (`quote` and its `[start, end)` `span`), and pointers to relevant other Observations through relation lines. A report begins with a `report` line carrying its id and full text.
 
 The two planes carry different relationships between different objects. In definition space the committee states a standing potential once, such as `acute pyelonephritis MAY_MANIFEST_AS striated nephrogram`. In observation space the radiologist's “consistent with” puts these particular findings together as this particular diagnosis. The provisional report relationship name for that act is `SUPPORTS`; `ASSOCIATED_WITH` provisionally connects a related Observation without negating the edge itself. The report edge does not cite the vocabulary relationship. The structures correspond, and the reader is expected to see that correspondence.
 
 ```jsonl
 {"report":"rep-1","text":"Left kidney demonstrated striated nephrogram … consistent with pyelonephritis."}
-{"observation":"obs-1","subject":"RDE2_000802","location":"RID29663","values":{"RDE2_000001":"present"},"quote":"striated nephrogram","span":[25,44]}
-{"observation":"obs-4","subject":"RDE2_000800","location":"RID29663","values":{"RDE2_000001":"present"},"confidence":"consistent with","quote":"consistent with pyelonephritis","span":[94,124]}
+{"observation":"obs-1","subject":"FC-000026","location":"RID29663","values":{"DE-000001":"present"},"quote":"striated nephrogram","span":[25,44]}
+{"observation":"obs-4","subject":"DX-900002","location":"RID29663","values":{"DE-000001":"present"},"confidence":"consistent with","quote":"consistent with pyelonephritis","span":[94,124]}
 {"relation":"SUPPORTS","from":"obs-1","to":"obs-4","quote":"consistent with"}
 ```
 
-The same mechanism carries **sub-findings**. The vocabulary says a pulmonary nodule `MAY_HAVE_COMPONENT` a solid component, a potential stated once. A report of a part-solid nodule then contains *two* Observations, the nodule and its solid component (each with its own size, since Lung-RADS keys on the solid component's), joined by a report-level `HAS_COMPONENT` edge:
+The same mechanism carries **sub-findings**. In her graph the part-solid nodule `HAS_COMPONENT` its solid component (the whole must have the part), with the proposed minimum count of one (S58). A report then contains *two* Observations, the nodule and its solid component, each with its own size, joined by a report-level `HAS_COMPONENT` relation. The size in "14 mm" states no method, so it is recorded at the single-dimension family top, not at mean diameter (S61):
 
 ```jsonl
-{"edge":"MAY_HAVE_COMPONENT","id":"RDE2_000901","from":"RDE2_000123","to":"RDE2_000130"}
-{"observation":"obs-3","subject":"RDE2_000123","values":{"RDE2_000015":"part-solid","RDE2_000014":{"value":14,"unit":"mm"}}}
-{"observation":"obs-4","subject":"RDE2_000130","values":{"RDE2_000014":{"value":6,"unit":"mm"}}}
-{"relation":"HAS_COMPONENT","from":"obs-3","to":"obs-4"}
+{"node":"Edge","id":"EDGE-000213","edge":"HAS_COMPONENT","from":"FC-000007","to":"FC-000009","props":{"min_count":1,"status":"proposed-to-reviewer"}}
+{"observation":"obs-nodule","subject":"FC-000007","location":"RID1303","values":{"DE-000001":"present","DE-000002":"part-solid"},"measurements":{"MS-900001":{"value":14,"unit":"mm"}}}
+{"observation":"obs-component","subject":"FC-000009","values":{"DE-000001":"present"},"measurements":{"MS-900001":{"value":6,"unit":"mm"}}}
+{"relation":"HAS_COMPONENT","from":"obs-nodule","to":"obs-component"}
 ```
+
+The first line is her edge as the loader presents it after our overlay adds the two props. Earlier drafts of this section used `MAY_HAVE_COMPONENT`, retired by S58.
 
 On the IHE side ([`notes/ihe-idr-extract.md` §4](../../notes/ihe-idr-extract.md)), IDR's Hierarchical Target Entity is exactly this case. Its worked example is a pulmonary nodule with solid and non-solid components, encoded with `.hasMember`, which is *untyped*; causation has **no FHIR mechanism yet**. The typed component and causal report edges are both things to raise with IHE as extensions, not things to assume.
 
@@ -205,7 +225,7 @@ The graph needs two text forms, doing different jobs:
 
 ### 6.1 Review form — for humans (and the agents applying their edits)
 
-Structured Markdown, one file per FindingClass, generated from the graph. Committee members read and redline it; an LLM agent turns accepted redlines into graph mutations. It is lossy-friendly: prose order and formatting carry no meaning.
+Structured Markdown, one file per FindingClass, generated from the graph. (Not built yet; the sample below predates the cleanup and keeps its older ids and element names.) Committee members read and redline it; an LLM agent turns accepted redlines into graph mutations. It is lossy-friendly: prose order and formatting carry no meaning.
 
 ```markdown
 # pulmonary nodule — FindingClass FC-000123 · finding · v1 (proposed)
@@ -262,31 +282,21 @@ MacMahon H, et al. Radiology 2017;284(1). doi:10.1148/radiol.2017161659
 
 ### 6.2 Canonical form — for machines and diffs
 
-Deterministic, line-oriented, round-trips to the graph with no interpretation: one JSON object per line; nodes before edges; nodes sorted by id, edges by (type, from, to); keys sorted; no derived or presentational data. This is what lives in git and what PRs diff ([00 §7.3](./00-current-understanding.md)).
+Since the cleanup the canonical form is two files' worth of one shape (S69, S73; the full rules are in the [graph README](graph/README.md)). **The base** is the reviewer's definition graph, `alpha/graph/definition-graph.json`, read-only here. **Our additions** are JSON Lines in `graph/`, in her line shapes: a node is `{"node": "<Type>", "id", "name", ..., "version"}`; an edge is `{"node": "Edge", "id", "edge", "from", "to", "props", "version"}`. An addition may add a node, add an edge, or overlay props onto one of her edges by `(edge, from, to)` with `"overlay": true`; it never removes, renames, or shadows anything of hers. Our ids come from reserved blocks in her prefixes (`FC-9xxxxx` and so on, S72); the `RDE2_` space is retired. Lines from `graph.py dump`, the merged graph:
 
 ```jsonl
-{"id":"DE-000001","kind":"categorical","name":"presence","node":"DataElement"}
-{"id":"FC-000123","entity_type":"finding","name":"pulmonary nodule","node":"FindingClass","definition":"A rounded ..."}
-{"id":"DE-000001.0","name":"present","node":"Value","value":"present"}
-{"id":"DE-000001.1","name":"possible","node":"Value","value":"possible"}
-{"edge":"HAS_ELEMENT","from":"FC-000123","props":{"required":true},"to":"DE-000001"}
-{"edge":"member","from":"DE-000001","to":"DE-000001.0"}
-{"edge":"member","from":"DE-000001","to":"DE-000001.1"}
-{"edge":"exactMatch","from":"DE-000001.0","props":{"display":"Present (qualifier value)"},"to":"SNOMEDCT:52101004"}
-{"edge":"exactMatch","from":"FC-000123","props":{"display":"Solitary nodule of lung (finding)"},"to":"SNOMEDCT:427359005"}
-{"edge":"SCOPED_TO","from":"FC-000123","props":{"kind":"structure","strength":"required"},"to":"RID1301"}
-{"edge":"SEEN_ON","from":"FC-000123","to":"MOD-CT"}
-{"edge":"SEEN_ON","from":"FC-000123","to":"MOD-XR"}
-{"edge":"subClassOf","from":"FC-000123","to":"FC-000100"}
+{"edge":"HAS_COMPONENT","from":"FC-000007","node":"Edge","overlay":true,"props":{"min_count":1,"status":"proposed-to-reviewer"},"to":"FC-000009"}
+{"edge":"MAY_PROGRESS_TO","from":"FC-000005","id":"EDGE-900201","node":"Edge","props":{"note":"Identity-preserving: the same lesion, re-reported as the sibling class when it crosses the size boundary (S67).","status":"proposed-to-reviewer"},"to":"FC-000017","version":{...}}
+{"id":"MS-900001","method":"not otherwise specified","name":"single spatial dimension, method not otherwise specified","node":"Measurement","permitted_units":["mm","cm"],"quantity_kind":"length","status":"proposed-to-reviewer",...}
+{"edge":"SUBTYPE_OF","from":"MS-000012","id":"EDGE-900105","node":"Edge","props":{"status":"proposed-to-reviewer"},"to":"MS-900001","version":{...}}
+{"edge":"HAS_MEASUREMENT","from":"FC-000005","id":"EDGE-900108","node":"Edge","props":{"recommended":"MS-000003","status":"proposed-to-reviewer"},"to":"MS-900001","version":{...}}
 ```
 
-An element defined inline in the review form lands here as ordinary lines — a DataElement node, its Value nodes, `member` edges, and the `HAS_ELEMENT` binding — indistinguishable from an element that was shared all along. Round-trip contract: `graph → canonical → graph` is the identity; `canonical → graph → canonical` is byte-identical. The review form is *generated from* canonical and never round-trips. ⟨?⟩ Whether the canonical line format is this JSONL, Turtle, or OWL functional syntax follows from Issue D mechanics — the sorting/determinism rules are the substance, the syntax is a choice.
-
----
+(`{...}` and `...` elide the version block, bindings, and definition.) Our files are deterministic: nodes sorted by id, then edges by `(edge, from, to, id)`, keys sorted, compact separators; `graph.py normalize` writes exactly this and the checker fails on drift, so a diff is always a semantic diff ([00 §7.3](./00-current-understanding.md)). Her file is never rewritten. Where examples are authored in the longer term, her Python specification or our lines, is still open with her (S71); either can generate the other.
 
 ## 7. Canonical DataElements
 
-The committee's draft reusable-element list ([committee notes](../../notes/committee-notes-extract.md)) as shared nodes — OIFM seeds `presence` and `change from prior`; this is the superset the committee sketched:
+Kept for provenance; the shared elements now in use are hers (`presence` DE-000001, `interval change` DE-000015, `amount` DE-000016, `extent` DE-000019, `severity` DE-000020), and sizes are her Measurements under the family tops (S60). Where the list below says "possible" for presence, her presence element has present, absent, indeterminate, and unknown. The committee's draft reusable-element list ([committee notes](../../notes/committee-notes-extract.md)) as shared nodes — OIFM seeds `presence` and `change from prior`; this is the superset the committee sketched:
 
 | Canonical element | Kind | Notes |
 |---|---|---|
@@ -321,36 +331,23 @@ One etiology-vocabulary gap: most thyroid nodules are **hyperplastic/colloid**, 
 - **`question`** — the current schema's per-element prompt ([00 §3.2](./00-current-understanding.md)) is presentation, not semantics; it belongs to the template/grammar layer and is not carried into the vocabulary.
 - **OIFM's embedded-attribute file shape** — attributes decoupled; the binding edge carries what OIFM puts on the attribute.
 
-## 9. Normal structures: bindings on the location, no FindingClass
+## 9. Normal structures: descriptors scoped to the anatomy, no FindingClass
 
-The proposal from [01 §3.1](./01-what-the-vocabulary-must-express.md), made concrete. The anatomy node is upstream; the bindings are ours:
+The proposal of [01 §3.1](./01-what-the-vocabulary-must-express.md), now in the reviewer's form (S62, restating S43): a descriptor of a normal structure is a Measurement or DataElement created here and `SCOPED_TO` the RadLex anatomy node, with no owning finding and no edge written on the anatomy node. Discovery of what can be said about a structure is a query over what is scoped to it, which is what the anatomic location's mat draws (§3.1).
 
-![common bile duct — descriptor elements bound to the AnatomicLocation](diagrams/al-common-bile-duct.svg)
-
-In canonical form the vocabulary side is just `HAS_ELEMENT` edges whose subject is a RadLex node:
+Her renal length (`MS-000012`) is scoped to the kidney; the common bile duct caliber of the retired location spec became our `MS-900004`, scoped to `RID199` and placed under the single-dimension family top:
 
 ```jsonl
-{"id":"RDE2_000090","kind":"quantitative","name":"caliber","node":"DataElement","quantity_type":"length"}
-{"edge":"HAS_ELEMENT","from":"RID199","props":{"required":true},"to":"RDE2_000090"}
-{"edge":"HAS_ELEMENT","from":"RID199","to":"RDE2_000091"}
-{"edge":"HAS_ELEMENT","from":"RID205","to":"RDE2_000092"}
-{"id":"RDE2_000702","entity_type":"diagnosis","name":"bile duct dilation","node":"FindingClass"}
-{"edge":"SCOPED_TO","from":"RDE2_000702","props":{"kind":"structure","strength":"required"},"to":"RID199"}
-{"edge":"INTERPRETED_FROM","from":"RDE2_000702","to":"RID199/HAS_ELEMENT/RDE2_000090"}
+{"id":"MS-900004","method":"Maximal inner diameter, measured perpendicular to the long axis, distal to the cystic duct insertion.","name":"common bile duct caliber","node":"Measurement","permitted_units":["mm","cm"],"quantity_kind":"length","status":"pending-confirmation",...}
+{"edge":"SCOPED_TO","from":"MS-900004","id":"EDGE-900109","node":"Edge","props":{"kind":"specific","status":"pending-confirmation","strength":"required"},"to":"RID199",...}
+{"edge":"INTERPRETED_FROM","from":"FC-000032","id":"EDGE-900433","node":"Edge","props":{"status":"pending-confirmation"},"to":"MS-000012",...}
 ```
 
-and on the grammar side an Observation whose subject *is* the location:
-
-```jsonl
-{"observation":"obs-7","subject":"RID29663","values":{"RDE2_000092":{"value":11.2,"unit":"cm"}}}
-{"observation":"obs-8","subject":"RID199","values":{"RDE2_000090":{"value":4,"unit":"mm"}}}
-```
-
-Note `obs-7`: the binding is on unsided `kidney` (RID205), while the observation is on `left kidney` (RID29663). Because left kidney is a subtype of kidney, it satisfies the binding's subject. This is an applicability check, not inheritance: no `HAS_ELEMENT` edge is copied to the left-kidney node. `INTERPRETED_FROM` targets the *binding*, which means bindings carry identity too — the same reification argument as §5, applied to `HAS_ELEMENT`.
+Renal enlargement is read from the kidney-length measurement (the last line; S62 retargets it from the old kidney length binding). An Observation of the left kidney's length satisfies the measurement's kidney scope by walking the overlay's unsided relation from `RID29663` to `RID205` (S53); nothing is copied onto the sided node. The earlier form of this section, with `HAS_ELEMENT` edges from the anatomy node and a reified binding for `INTERPRETED_FROM` to target, is superseded; the retired spec is in the [archive](archive/2026-09-23-interim-specs/index.md).
 
 ## 10. Next up
 
-**First: context metadata becomes real edges to real nodes.** Every `metadata` entry in the specs (`US`, `head & neck`, `neoplastic : potential`, `sex-neutral`, `all ages`, the time course) is today a free-text name and type string. In the model they are edges to shared concept nodes. **Preferentially the node is RadLex's**: the edge for US points at RadLex's ultrasound concept (a RID), not at a node we mint; likewise modalities, subspecialties, and body regions, which RadLex already carries. The mappings from that node to DICOM and SNOMED then belong on the RadLex node, and where RadLex lacks them we propose them upstream, exactly as AnatomicLocations.org does for anatomy ([00 §2.6](./00-current-understanding.md), [05](./05-radlex-baseline.md)). Only where RadLex has no concept (likely etiology, age stage, sex specificity, time course) do we mint `RDE2_` nodes, seeded from OIFM's lists ([`notes/oifm-metadata-fields.md`](../../notes/oifm-metadata-fields.md)) and proposed to RadLex in turn. That also retires the `(?) missing Etiology value` hack: the missing value becomes a proposed node. Specs, renderer, canonical form, and the §2 edge table all change accordingly.
+**Done in part (23 September).** Modality, subspecialty, and etiology now point at her nodes; region is derived (S66); sex, age, and time course point at our `CN-9xxxxx` concepts. The paragraph as first written: **First: context metadata becomes real edges to real nodes.** Every `metadata` entry in the specs (`US`, `head & neck`, `neoplastic : potential`, `sex-neutral`, `all ages`, the time course) is today a free-text name and type string. In the model they are edges to shared concept nodes. **Preferentially the node is RadLex's**: the edge for US points at RadLex's ultrasound concept (a RID), not at a node we mint; likewise modalities, subspecialties, and body regions, which RadLex already carries. The mappings from that node to DICOM and SNOMED then belong on the RadLex node, and where RadLex lacks them we propose them upstream, exactly as AnatomicLocations.org does for anatomy ([00 §2.6](./00-current-understanding.md), [05](./05-radlex-baseline.md)). Only where RadLex has no concept (likely etiology, age stage, sex specificity, time course) do we mint `RDE2_` nodes, seeded from OIFM's lists ([`notes/oifm-metadata-fields.md`](../../notes/oifm-metadata-fields.md)) and proposed to RadLex in turn. That also retires the `(?) missing Etiology value` hack: the missing value becomes a proposed node. Specs, renderer, canonical form, and the §2 edge table all change accordingly.
 
 ### Then, examples
 
@@ -358,7 +355,7 @@ Note `obs-7`: the binding is on unsided `kidney` (RID205), while the observation
 2. **thyroid nodule** — spec written; exercises scope + granularity ([01 §2.4](./01-what-the-vocabulary-must-express.md))
 3. **upper abdominal abnormality** — negation propagation over `SUBTYPE_OF` ([00 Issue A](./00-current-understanding.md))
 4. **common bile duct** — drafted in §9 as bindings on the location; next: a kidney example to exercise laterality applicability, and an artery example once structure-type bindings are possible
-5. **part-solid pulmonary nodule with a solid component** — the sub-finding case (§5): `MAY_HAVE_COMPONENT` in the vocabulary, `HAS_COMPONENT` between two Observations in the report, the component carrying its own size
+5. **part-solid pulmonary nodule with a solid component**: now her classes with the proposed minimum count, and the first report fixture of the book of report patterns (S70); originally: `MAY_HAVE_COMPONENT` in the vocabulary, `HAS_COMPONENT` between two Observations in the report, the component carrying its own size
 6. **acute pyelonephritis** — a `diagnosis` constituted by a constellation: striated nephrogram, renal enlargement, perinephric fat stranding, with renal abscess as a complication (`MAY_CAUSE`) and hydronephrosis as an associated finding. Exercises the multi-finding diagnosis question ([02 Q4/Q5](./02-review-questions.md)), `MAY_REPRESENT` from each driving finding, and kidney location bindings (enlargement is `kidney HAS_ELEMENT length` beyond normal — §9 and a FindingClass meeting in one case)
 7. **lung cancer staging** — separate the **stage** (an `assessment`, with T, N, and M as `COMPONENT`s that are themselves assessments) from the **findings that drive it**: the primary mass (size, invasion → T), lymphadenopathy by station (→ N), malignant effusion and distant lesions (→ M). Each stage component is `INTERPRETED_FROM` specific finding bindings, never restating their values. Exercises the measurement/interpretation separation of [01 §4](./01-what-the-vocabulary-must-express.md) at scale, nested assessments, and the reified-binding targets of §9
 

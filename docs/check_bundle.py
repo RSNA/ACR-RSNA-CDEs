@@ -141,29 +141,37 @@ for d in BUNDLE_DIRS:
     if f"({d}/)" not in root_text and f"({d})" not in root_text:
         err(f"index.md: bundle directory {d}/ is not listed")
 
-# ---------------------------------------------------------------- 5. diagrams in sync with specs
-tool_n = os.path.join(ROOT, "docs/next-gen-schema/tools/render_neighborhood.py")
+# ---------------------------------------------------------------- 5. the merged graph, and diagrams in sync with it
+# The tools read the merged graph (the reviewer's definition graph plus graph/*.jsonl) through foundation.py, which
+# needs NetworkX; when this interpreter lacks it, the tools are run under uv with NetworkX supplied (10 S75).
+try:
+    import networkx  # noqa: F401
+    PY = [sys.executable]
+except ImportError:
+    PY = ["uv", "run", "--quiet", "--no-project", "--with", "networkx>=3.4,<4", "python"]
 tool_c = os.path.join(ROOT, "docs/next-gen-schema/tools/render_cards.py")
 tool_r = os.path.join(ROOT, "docs/next-gen-schema/tools/render_report.py")
-spec_map = {"examples/pulmonary-nodule.neighborhood.json": (tool_n, "diagrams/fc-neighborhood.svg"),
-            "examples/thyroid-nodule.neighborhood.json": (tool_n, "diagrams/thyroid-neighborhood.svg"),
-            "examples/presence.element.json": (tool_n, "diagrams/de-presence.svg"),
-            "examples/severity.element.json": (tool_n, "diagrams/de-severity.svg"),
-            "examples/size-mean-diameter.element.json": (tool_n, "diagrams/de-size-mean-diameter.svg"),
-            "examples/common-bile-duct.location.json": (tool_n, "diagrams/al-common-bile-duct.svg"),
-            "examples/pleural-effusion.mat.json": (tool_c, "diagrams/mat-pleural-effusion.svg"),
-            "examples/acute-pyelonephritis.mat.json": (tool_c, "diagrams/mat-acute-pyelonephritis.svg"),
-            "examples/pleural-abnormality.tree.json": (tool_c, "diagrams/tree-pleural-abnormality.svg"),
-            "examples/renal-abnormality.tree.json": (tool_c, "diagrams/tree-renal-abnormality.svg"),
-            "examples/pyelonephritis.report.jsonl": (tool_r, "diagrams/report-pyelonephritis.svg")}
 base = os.path.join(ROOT, "docs/next-gen-schema")
-# the canonical graph: valid, and every file byte-exact in canonical order
-gcheck = subprocess.run([sys.executable, os.path.join(base, "tools/graph.py"), "check"], capture_output=True)
+spec_map = {}
+for view in sorted(glob.glob(os.path.join(base, "examples", "*.mat.json")) + glob.glob(os.path.join(base, "examples", "*.tree.json"))):
+    name, kind = os.path.basename(view)[:-len(".json")].rsplit(".", 1)
+    spec_map[f"examples/{os.path.basename(view)}"] = (tool_c, f"diagrams/{kind}-{name}.svg")
+for slug in ("pyelonephritis", "pleural-effusion", "part-solid-nodule"):
+    spec_map[f"examples/{slug}.report.jsonl"] = (tool_r, f"diagrams/report-{slug}.svg")
+for view in sorted(glob.glob(os.path.join(base, "examples", "*.figure.json"))):
+    slug = os.path.basename(view)[:-len(".figure.json")]
+    spec_map[f"examples/{slug}.figure.json"] = (tool_r, f"diagrams/report-{slug}.svg")
+def run(args): return subprocess.run(PY + args, capture_output=True, cwd=ROOT)
+fcheck = run([os.path.join(base, "tools/foundation.py"), "check"])
+if fcheck.returncode:
+    err("foundation check failed: " + (fcheck.stderr or fcheck.stdout).decode("utf-8", errors="replace").strip()[:300])
+# our graph files: canonical order
+gcheck = run([os.path.join(base, "tools/graph.py"), "check"])
 if gcheck.returncode:
     for line in gcheck.stdout.decode("utf-8", errors="replace").splitlines():
         if line.startswith(("ERROR", "NOT CANONICAL")): err(f"graph: {line}")
     if not gcheck.stdout.strip(): err(f"graph check failed: {gcheck.stderr.decode('utf-8', errors='replace')[:200]}")
-cards_test = subprocess.run([sys.executable, os.path.join(base, "tools/test_render_cards.py")], capture_output=True)
+cards_test = run([os.path.join(base, "tools/test_render_cards.py")])
 if cards_test.returncode:
     detail = cards_test.stderr.decode("utf-8", errors="replace").strip().splitlines()
     err("card renderer semantic tests failed: " + " | ".join(detail[-8:]))
@@ -171,7 +179,7 @@ for spec, (tool, svg) in spec_map.items():
     sp, sv = os.path.join(base, spec), os.path.join(base, svg)
     if not os.path.exists(sp): err(f"missing spec {spec}"); continue
     if not os.path.exists(sv): err(f"missing diagram {svg}"); continue
-    out = subprocess.run([sys.executable, tool, sp], capture_output=True)
+    out = run([tool, sp])
     if out.returncode: err(f"renderer failed on {spec}: {out.stderr.decode('utf-8', errors='replace').strip()[:200]}"); continue
     if out.stdout != open(sv, "rb").read(): err(f"{svg} is stale — regenerate from {spec}")
 # every svg referenced from a doc must exist (covered by link check) and every diagram file must be referenced

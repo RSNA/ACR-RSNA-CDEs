@@ -4,7 +4,7 @@ title: Tools, and How to Look at the Pictures
 description: Process and tooling only - what each script under tools/ does, the commands that regenerate and check the bundle, how to look up external codes for a new node, and how to rasterize or screenshot the pictures and verify hover on this machine.
 tags: [next-gen-schema, tooling, process, renderer, site, checker]
 status: draft
-generated: { by: ["claude-code/claude-fable-5.1", "codex/gpt-5"], at: 2026-09-09 }
+generated: { by: ["claude-code/claude-fable-5.1", "codex/gpt-5", "claude-code/claude-opus-5.5"], at: 2026-09-23 }
 sources:
   - id: graph-readme
     resource: /docs/next-gen-schema/graph/README.md
@@ -22,16 +22,41 @@ Process and tooling. Nothing here is a decision about the vocabulary or the pict
 
 | Script | Reads | Writes | Run |
 |---|---|---|---|
-| `graph.py` | `graph/*.jsonl` and, through `spec_to_graph.py`, the interim specs in `examples/` | nothing (`check`), or the graph files in canonical order (`normalize`) | `python3 docs/next-gen-schema/tools/graph.py check` |
-| `spec_to_graph.py` | `examples/*.{neighborhood,element,location}.json` | graph lines, used in memory by the loader | not run directly |
-| `render_cards.py` | the merged graph, a `*.mat.json` or `*.tree.json` view | one SVG | `python3 tools/render_cards.py examples/pleural-effusion.mat.json > diagrams/mat-pleural-effusion.svg` |
+| `foundation.py` | her `alpha/graph/definition-graph.json` and our `graph/*.jsonl` | nothing; `check` validates the merged graph, `reach <id>` lists every class whose effective definition includes a node | `python3 docs/next-gen-schema/tools/foundation.py check` (needs NetworkX; `uv run --with networkx` if missing) |
+| `anatomy_overlay.py` | the pinned anatomic locations file, fetched once into `.cache/` (gitignored) | nothing; used by the loader for scope walks and derived region | not run directly |
+| `graph.py` | the merged graph through the loader, and our `graph/*.jsonl` | nothing (`check`: the loader's check plus canonical order of our files), our files in canonical order (`normalize`), the merged graph (`dump`), or the reach of a node (`reach <id>`) | `python3 docs/next-gen-schema/tools/graph.py check` |
+| `requires.py` | | nothing; re-runs the calling script under `uv` with NetworkX when the interpreter lacks it | not run directly |
+| `render_cards.py` | the merged graph, a `*.mat.json` or `*.tree.json` view, or `mat <id>` / `tree <id>` for any hub | one SVG | `python3 tools/render_cards.py examples/pleural-effusion.mat.json > diagrams/mat-pleural-effusion.svg` |
 | `render_report.py` | a `*.report.jsonl` file | one SVG | `python3 tools/render_report.py examples/pyelonephritis.report.jsonl > diagrams/report-pyelonephritis.svg` |
-| `render_neighborhood.py` | one interim spec | one SVG, the older object dossiers | `python3 tools/render_neighborhood.py examples/presence.element.json > diagrams/de-presence.svg` |
 | `build_site.py` | everything above plus every Markdown document in the bundle and `notes/` | `site/` (gitignored) | `uv run docs/next-gen-schema/tools/build_site.py` |
-| `test_render_cards.py` | the canonical graph and `render_cards.py` | nothing; verifies direct-only scope/context semantics | `uv run python docs/next-gen-schema/tools/test_render_cards.py -v` |
+| `test_render_cards.py` | the merged graph and `render_cards.py` | nothing; verifies that a subtype's mat shows inherited items marked with their source and that nothing is copied onto a subtype's own edges | `python3 docs/next-gen-schema/tools/test_render_cards.py -v` |
 | `../check_bundle.py` (one level up) | the whole bundle | a report; non-zero on error | `python3 docs/check_bundle.py` |
 
-Regenerate a committed diagram whenever a graph file or a view changes; the checker compares every committed SVG byte for byte with a fresh render and fails on drift. Run the checker before every commit.
+The interim specs, `spec_to_graph.py`, and the dossier renderer `render_neighborhood.py` were retired on 23 September 2026 ([archive](../archive/2026-09-23-interim-specs/index.md)). Regenerate a committed diagram whenever a graph file or a view changes; the checker compares every committed SVG byte for byte with a fresh render and fails on drift. Run the checker before every commit.
+
+## Report line shapes
+
+Each `examples/<slug>.report.jsonl` file contains one JSON object per line. It has exactly one `report` line, optional `context` lines, and any number of `observation` and `relation` lines. `render_report.py` reads the merged foundation graph through NetworkX. Run `python3 docs/next-gen-schema/tools/render_report.py --validate-only docs/next-gen-schema/examples/<slug>.report.jsonl` to check the file without drawing it.
+
+```jsonl
+{"report":"rep-nodule","text":"A 14 mm part-solid nodule has a 6 mm solid component."}
+{"context":["FC-000005"]}
+{"observation":"obs-1","subject":"FC-000007","location":"RID1303","values":{"DE-000002":"part-solid"},"measurements":{"MS-900001":{"value":14,"unit":"mm"}},"quote":"14 mm part-solid nodule","span":[2,25]}
+{"observation":"obs-2","subject":"FC-000009","measurements":{"MS-900001":{"value":6,"unit":"mm"}},"quote":"6 mm solid component","span":[32,52]}
+{"relation":"HAS_COMPONENT","from":"obs-1","to":"obs-2","quote":"has a"}
+```
+
+An observation's `subject` is a FindingClass, Diagnosis, or Grouping. Its `location` is a native or compound sided anatomy id. A component may omit `location` and use its whole observation's location. `values` maps DataElement ids to Value ids or value strings. `measurements` maps Measurement ids to numeric values and permitted units. `quote` must equal `text[span[0]:span[1]]`; the end is exclusive. `confidence` remains free text. A relation has an uppercase name and names two observations in the same file. Patient relations do not point at foundation edges. `EXCEPT` runs from an absent Grouping observation to an observation at or below its location. `context` lists classes to draw even when no observation uses them.
+
+Validation checks the subject's inherited elements, fixed defining values, measurement family, anatomic scope, component relation, grouping negation, and text span. A positive observation below an absent Grouping needs an `EXCEPT` relation from that Grouping observation. A kidney observation can be marked `location coarser than scope` when its required renal-pelvis scope has no sided anatomy id. This allowance is a Claude default for the owner to confirm or reverse. Validation reports the line number on failure and exits nonzero. The SVG labels the upper plane `PATIENT CONTEXT` and the lower plane `FOUNDATION CONTEXT`.
+
+A `examples/<slug>.figure.json` view draws part of a report:
+
+```json
+{"kind":"figure","report":"examples/pyelonephritis.report.jsonl","title":"Pyelonephritis: the left kidney","observations":["obs-nephrogram","obs-hydronephrosis"]}
+```
+
+Pass the figure file to `render_report.py` in place of a report file. The renderer validates the whole named report, then draws only the listed observations and relations between them. It keeps the full report text, underlines only the drawn spans, and limits the Foundation Context to definitions reached by those observations. The list order sets the card order. `docs/check_bundle.py` checks each figure SVG at `diagrams/report-<slug>.svg`.
 
 ## Adding a node: looking up codes
 
@@ -44,9 +69,9 @@ The policy is in [03 §2.1](../03-draft-structures.md): every external code is w
    ```
 
    `molu lookup <term or code>` auto-detects a term, a RID, a SNOMED code, or a CUI; `molu crosswalk <CUI>` walks a UMLS concept to other vocabularies; `molu children <code> -o SNOMEDCT` lists a hierarchy level.
-2. Take an `exact_match` hit as `exactMatch`. Take a broader or narrower concept as `closeMatch` only when the graph needs the mapping now; otherwise leave the node unmapped and say so in its `note`. Malignant pleural effusion is unmapped for that reason.
+2. Write each code as an entry in the node's `bindings` list, in her shape: `system`, `code`, `source_label` (the term as that ontology states it), `match`, and `source_version`. Take an `exact_match` hit as `exactMatch`; take a broader or narrower concept as `closeMatch` (or her `narrowMatch` and `broadMatch`) only when the graph needs the mapping now; otherwise leave the node unmapped and say so in its `note`.
 3. When RadLex has no concept for a finding radiologists use (striated nephrogram, perinephric fat stranding, chylothorax so far), record it in the node's `note` as a candidate for upstream proposal; [04](../04-anatomy-gaps.md) carries the anatomy gaps, and the same treatment applies to RadLex's finding branch.
-4. Context concepts (modality, region, subspecialty) come from `graph/concepts.jsonl`; add a RadLex concept there with its aliases before pointing an edge at it. Etiology, sex, age, and time course have provisional `RDE2_` codes in the same file.
+4. Modality, subspecialty, and etiology are her nodes; point at them. Region is derived from the scope and never authored. Sex, age, and time course are our provisional `CN-9xxxxx` concepts in `graph/concepts.jsonl`.
 
 ## Looking at the pictures
 
@@ -65,9 +90,9 @@ const { chromium } = require('/home/linuxbrew/.linuxbrew/lib/node_modules/@playw
 (async () => {
   const b = await chromium.launch({ chromiumSandbox: false, args: ['--no-sandbox'] });
   const p = await b.newPage({ viewport: { width: 1400, height: 900 } });
-  await p.goto('file://' + process.cwd() + '/site/nodes/RDE2_000502.html');
-  await p.locator('#m-RDE2_000510').hover();
-  console.log(await p.evaluate(() => getComputedStyle(document.querySelector('#d-RDE2_000510')).display)); // "inline" means the hover detail is showing
+  await p.goto('file://' + process.cwd() + '/site/nodes/FC-000007.html');
+  await p.locator('#m-FC-000009').hover();
+  console.log(await p.evaluate(() => getComputedStyle(document.querySelector('#d-FC-000009')).display)); // "inline" means the hover detail is showing
   await p.screenshot({ path: '/tmp/mat.png', fullPage: true });
   await b.close();
 })();

@@ -1,10 +1,10 @@
 ---
 type: Draft Specification
 title: The Finding and Diagnosis Relationship Family
-description: The proposed catalog of relationships between FindingClasses and Diagnoses, with definitions, prior art, the typicality and specificity properties on manifestation edges, the differential as a derived view, and the refinements deliberately deferred.
+description: The catalog of relationships between FindingClasses and Diagnoses on the reviewer's foundation - her edges, the two component edges with the proposed minimum count, paired finding and diagnosis nodes, the progression edge between findings, the measurement taxonomy - with prior art, the typicality and specificity properties, the differential as a derived view, and the refinements deferred.
 tags: [next-gen-schema, relationships, diagnosis, edges, differential]
 status: draft
-generated: { by: ["human:talkasab", "claude-code/claude-opus-5", "codex/gpt-5"], at: 2026-09-09 }
+generated: { by: ["human:talkasab", "claude-code/claude-opus-5", "codex/gpt-5", "claude-code/claude-opus-5.5"], at: 2026-09-23 }
 sources:
   - id: exchange
     resource: /notes/review-exchange-2026-08-25-extract.md
@@ -34,30 +34,40 @@ sources:
 
 **Status:** Draft for review. This answers the request in the [25 August exchange](../../notes/review-exchange-2026-08-25-extract.md): a tentative, explicitly non-comprehensive catalog of the relationships needed between findings and diagnoses, to validate against the proposed edge object. Prior-art surveys were run 2026-09-01; primary sources are cited inline.
 
-**Framing.** Everything here is a **class-level potential** in the vocabulary plane. Since the taxonomy is one and unrestricted (10 S1), the domain column below is the only structural thing that separates a Diagnosis from a FindingClass: a diagnosis is what can source `MAY_MANIFEST_AS`. That is a Claude observation recorded so the two-node-type decision can be revisited with it in view. A report edge between two Observations expresses a vocabulary relationship and can cite it ([03 §5](./03-draft-structures.md)); nothing here obliges any report to contain anything. With Diagnosis now agreed to be its own node type ([exchange §1](../../notes/review-exchange-2026-08-25-extract.md)), each relationship states its domain and range. F is FindingClass, D is Diagnosis, A is Assessment, G is the Grouping node type added on 2026-09-02 ([10 S8](./10-decision-record-2026-09-02.md)).
+**On the reviewer's foundation, 23 September 2026 (S69).** The family is now her edges, with their names and meanings, as declared in [`graph/relationships.jsonl`](graph/README.md). The owner's dispositions of 16 September add four things, each proposed to the reviewer and pending joint confirmation (S49): the minimum count on the whole-must-have-part edge (S58), paired finding and diagnosis nodes for family terms (S57), the identity-preserving progression edge between findings (S67), and the measurement taxonomy (S60). Where the text below described the earlier catalog, it says what changed.
 
-**Out of scope:** the anatomy family (`SCOPED_TO`, `ADJACENT_TO`), element bindings (`HAS_ELEMENT`), and the context edges to concept nodes ([03 §2](./03-draft-structures.md)). Those are separate families; keeping them out of this catalog is deliberate.
+**Framing.** Everything here is a **class-level potential** in the vocabulary plane. Under her rule, which the owner took on 16 September, a diagnosis is never a subtype of a finding (S57, superseding the unrestricted taxonomy of S1), so the taxonomy runs within each type and into a Grouping; what separates the two types is that separation plus which edges each can source. A report edge between two Observations expresses a vocabulary relationship and can cite it ([03 §5](./03-draft-structures.md)); nothing here obliges any report to contain anything. With Diagnosis now agreed to be its own node type ([exchange §1](../../notes/review-exchange-2026-08-25-extract.md)), each relationship states its domain and range. F is FindingClass, D is Diagnosis, A is Assessment, G is the Grouping node type added on 2026-09-02 ([10 S8](./10-decision-record-2026-09-02.md)).
+
+**Out of scope:** the anatomy family (`SCOPED_TO` and the refinement rule), element and measurement bindings (`HAS_DATA_ELEMENT`, `HAS_MEASUREMENT`), and the context edges to concept nodes ([03 §2](./03-draft-structures.md)). Those are separate families; keeping them out of this catalog is deliberate.
 
 ---
 
 ## 1. The family
 
-Seven pairs and one escape hatch. Assertion direction is the left-hand name; tooling derives the inverse, following OIFM's registry draft ([00 §5.1](./00-current-understanding.md); note §7 below on its implementation status).
+Her edges, read in the assertion direction; the inverse names are for reading. The components are two edges, not a pair of inverses (S58).
 
-| Relationship (inverse) | From → To | Character | Meaning |
+| Relationship (inverse name) | From → To | Character | Meaning |
 |---|---|---|---|
-| `SUBTYPE_OF` (`HAS_SUBTYPE`) | F/D/G→F/D/G, either direction across the labels | transitive ⟨?⟩ ([00 Issue A](./00-current-understanding.md)); no propagation of outgoing edges | taxonomy, more to less specific; written `rdfs:subClassOf` formally. One taxonomy over all three node types, unrestricted by the finding or diagnosis label; it never supplies a subtype's elements, scope, context, or other relationships ([10 S1, S3](./10-decision-record-2026-09-02.md)) |
-| `MAY_HAVE_COMPONENT` (`MAY_BE_COMPONENT_OF`) | F→F | compositional | the target can occur as a described sub-part with its own elements, and is genuinely optional in all cases; the gated case is the open conditionality question ([exchange §2](../../notes/review-exchange-2026-08-25-extract.md)) |
-| `MAY_CAUSE` (`MAY_BE_CAUSED_BY`) | F/D→F/D | causal | the source can produce the target as a distinct second entity |
-| `MAY_MANIFEST_AS` (`MAY_REPRESENT`) | D→F/D | evidential | the diagnosis can show itself as the target; the inverse is how a report reads, finding toward conclusion |
-| `OCCURS_WITH` | F/D↔F/D | symmetric, associative | seen together; asserts and excludes nothing about causality or sequence (definition adopted from SNOMED CT, §6) |
-| `MAY_PROGRESS_TO` (`MAY_PROGRESS_FROM`) | F→F, D→D | temporal | identity-preserving evolution: the same entity in a later state |
-| `ASSESSED_BY` (`ASSESSES`) | F/D→A | interpretive | a standardized scheme applies to the source; which scheme applies in a given study comes from the exam object in the instance layer, not from this edge ([exchange §5](../../notes/review-exchange-2026-08-25-extract.md)) |
-| `MAY_BE_RELATED_TO` | F/D↔F/D | symmetric, catch-all | an association the author cannot yet type; a triage queue, not a home. Every use is a candidate for replacement by a typed edge |
+| `SUBTYPE_OF` (`HAS_SUBTYPE`) | F→F, D→D, G←F/D; also Measurement→Measurement (§1.1) | taxonomy, strict monotonic inheritance | more to less specific. A subtype carries every element, measurement, and edge its parent declares, may add and narrow, and cannot drop (S55). A diagnosis is never a subtype of a finding (S57). The earlier text here said the taxonomy crossed the labels and propagated nothing (S1, S3); both are superseded |
+| `HAS_COMPONENT` | F→F | compositional | the whole must have this part: a part-solid nodule has a solid component by definition. Proposed: a minimum count on the edge, `min_count`, with no maximum until a use appears (S58) |
+| `COMPONENT_OF` | F→F | compositional | this part occurs only in that whole, and says nothing about whether the whole has one: a mural nodule occurs only in a complex renal cyst. Whether the edge is satisfied by subtypes of its target is a question put to her with S58 |
+| `MAY_CAUSE` (`MAY_BE_CAUSED_BY`) | D→D/F | causal | the source can produce the target as a distinct second entity; carries `typicality` in her build |
+| `MAY_MANIFEST_AS` (`MAY_REPRESENT`) | D→F | evidential | the diagnosis can show itself as the target; the inverse is how a report reads, finding toward conclusion |
+| `OCCURS_WITH` | F↔F, D↔D | symmetric, associative | seen together; asserts and excludes nothing about causality or sequence (definition adopted from SNOMED CT, §6). Between a diagnosis and a finding, a more specific edge exists, so her lint rejects it there |
+| `MAY_PROGRESS_TO` (`MAY_PROGRESS_FROM`) | D→D; F→F proposed | temporal | identity-preserving evolution: the same entity in a later state. Between findings it is proposed (S67): nodule and mass are siblings with a size boundary, and a lesion crossing it is re-reported as the sibling by a radiologist |
+| `ASSESSED_BY` (`ASSESSES`) | F/D→AssessmentScheme | interpretive | a standardized scheme applies to the source; which scheme applies in a given study comes from the exam object in the instance layer, not from this edge ([exchange §5](../../notes/review-exchange-2026-08-25-extract.md)) |
 
-`INTERPRETED_FROM` (F/D/A→binding) stays as defined in [03 §2](./03-draft-structures.md): it is the fine-grained twin of `ASSESSED_BY`, naming the specific inputs a scheme is computed from rather than the scheme itself. Its domain was widened on 2026-09-02 from assessments to any class that interprets a measurement, which [03 §9](./03-draft-structures.md) already relied on for bile duct dilation ([08 §2](./08-worked-examples.md)).
+**Retired with the cleanup.** `MAY_HAVE_COMPONENT` and its inverse, replaced by her two component edges (S58, withdrawing the one-edge-with-counts form of S33), and `MAY_BE_RELATED_TO`, which her build declares and does not use; the owner's catalog never needed it in a worked example.
 
-The domain of `MAY_MANIFEST_AS` extends to D→D deliberately: radiologists use findings and diagnoses loosely enough that a diagnosis can manifest as another diagnosis (neurofibromatosis manifesting as optic glioma). That makes the boundary with `MAY_CAUSE` the load-bearing definition in this family, so it gets its own section.
+### 1.1 Paired finding and diagnosis nodes, and the measurement taxonomy
+
+**Paired nodes (S57).** A family term that radiologists use both as an observation and as a conclusion exists twice: a FindingClass and a distinct Diagnosis, joined by `MAY_MANIFEST_AS` at obligate typicality (her collision rule). Sub-diagnoses fall under the Diagnosis; sub-findings under the FindingClass. In the graph: pleural effusion (her `FC-000021`, our `DX-900001`, with empyema, hemothorax, chylothorax, parapneumonic effusion, malignant pleural effusion, and hepatic hydrothorax under the diagnosis); pyelonephritis (our `DX-900002` over her acute and chronic diagnoses); renal lesion (her `FC-000020`, our `DX-900009`, with renal abscess under the diagnosis). The pairs are ours and proposed to her; her build says there is no unqualified pyelonephritis parent, so that pair in particular is a point to discuss.
+
+**The measurement taxonomy (S60, S61).** Measurements take `SUBTYPE_OF` among themselves. Each family has a top whose method is "not otherwise specified" and which carries the quantity kind and units; specific measurements below it fix the method. Her long-axis, short-axis, mean, and solid component diameters and renal length sit under the single-dimension top `MS-900001`; her volume under `MS-900003`. A report value that does not state its method is recorded at the top, never at the class's preferred method; the class binds the top and names its preferred method as `recommended` on `HAS_MEASUREMENT`. This departs from her draft's "no generic parent and no subtype hierarchy among measurements" and is proposed to her.
+
+`INTERPRETED_FROM` (F/D→Measurement or a binding edge) stays ours; her build lists it as considered and not adopted. It is the fine-grained twin of `ASSESSED_BY`, naming the specific inputs an interpretation is read from. Since the cleanup it points at a Measurement where one exists: renal enlargement is interpreted from her renal length (S62, [03 §9](./03-draft-structures.md)).
+
+The earlier catalog extended `MAY_MANIFEST_AS` to D→D (neurofibromatosis manifesting as optic glioma); her build keeps it D→F, and the cleanup follows hers. The boundary with `MAY_CAUSE` remains the load-bearing definition in this family, so it gets its own section.
 
 ## 2. Keeping manifestation and causation apart
 
@@ -67,9 +77,9 @@ The domain of `MAY_MANIFEST_AS` extends to D→D deliberately: radiologists use 
 
 The test: if the target resolved, would a clinician say the source "got better," or that "a complication resolved"? The first is manifestation, the second is causation.
 
-**`SUBTYPE_OF` is a third thing, and the finding or diagnosis label does not decide it.** Subsumption means every instance of the source is an instance of the target, and it has a plain-language test: can you say "X without Y" and mean something? "Empyema without effusion" is not a sentence, so empyema is a subtype of pleural effusion even though one is labelled a diagnosis and the other a finding. "Consolidation without pneumonia" is an ordinary sentence, so consolidation is a manifestation of pneumonia and not a subtype. An obligate manifestation edge whose target is the whole of the source is a subtype edge in disguise and should be authored as one ([10 S1](./10-decision-record-2026-09-02.md)).
+**`SUBTYPE_OF` is a third thing.** Subsumption means every instance of the source is an instance of the target, with a plain-language test: can you say "X without Y" and mean something? "Consolidation without pneumonia" is an ordinary sentence, so consolidation is a manifestation of pneumonia and not a subtype. "Empyema without effusion" is not a sentence; the earlier text concluded that empyema is a subtype of the pleural effusion finding (S1). Under her rule, taken on 16 September (S57), a diagnosis is never a subtype of a finding: empyema is a subtype of the pleural effusion *diagnosis*, and that diagnosis manifests as the finding at obligate typicality. Obligate typicality says what the cross-label subtype said, without collapsing observation into conclusion.
 
-`MAY_PROGRESS_TO` is neither. It asserts identity-preserving evolution: acute hemorrhage becomes chronic hemorrhage, infarct becomes encephalomalacia. The entity persists and changes state. SNOMED CT is the precedent for insisting these stay separate: its `Due to` asserts causality while agnostic about sequence, its `After` asserts sequence while agnostic about causality, and the two are never conflated (SNOMED CT Concept Model, docs.snomed.org). Progression is a third, stronger claim: sequence plus identity. An edge author who can assert only sequence has no edge in this family and should say nothing, or use `OCCURS_WITH` if co-occurrence is the actual observation.
+`MAY_PROGRESS_TO` is neither. It asserts identity-preserving evolution: acute hemorrhage becomes chronic hemorrhage, infarct becomes encephalomalacia, and, proposed between findings, a pulmonary nodule becomes a pulmonary mass (S67). The entity persists and changes state. SNOMED CT is the precedent for insisting these stay separate: its `Due to` asserts causality while agnostic about sequence, its `After` asserts sequence while agnostic about causality, and the two are never conflated (SNOMED CT Concept Model, docs.snomed.org). Progression is a third, stronger claim: sequence plus identity. An edge author who can assert only sequence has no edge in this family and should say nothing, or use `OCCURS_WITH` if co-occurrence is the actual observation.
 
 `OCCURS_WITH` takes SNOMED's `Associated with` wording as its definition: "a clinically relevant association between concepts without either asserting or excluding a causal or sequential relationship." The explicit double negative is the point; it stops the edge from silently absorbing weak causal claims.
 
@@ -110,11 +120,11 @@ Three levels, not five: INTERNIST-1/QMR and DXplain hand-scored exactly this axi
 
 Membership in published diagnostic criteria needs no fourth level: an edge already carries references, and a `highly_suggestive` edge citing the criteria publication expresses "major criterion of" more auditably than a flag would. Note the register trap: report-language certainty lexicons ("diagnostic of," "may represent," the Panicek and Hricak line of work) grade one radiologist's confidence in one instance. That is a different axis, and its phrases should not be borrowed for these values.
 
-Whether the causal pair also takes typicality (how often pyelonephritis causes abscess) is left open for the reviewer's edge object to answer; nothing structural prevents it.
+Whether the causal pair also takes typicality (how often pyelonephritis causes abscess) is answered by her build: `MAY_CAUSE` carries `typicality`.
 
 ## 4. The differential is a derived view, not an edge
 
-The differential of a finding is the set of diagnoses reachable over `MAY_REPRESENT`, together with its diagnosis subtypes now that the taxonomy crosses the label ([10 S1](./10-decision-record-2026-09-02.md)), filtered by the context edges (age stage, modality, anatomic scope), ranked by specificity then typicality. The differential of a diagnosis is its siblings under shared findings. No `DIFFERENTIAL_OF` edge type exists.
+The differential of a finding is the set of diagnoses reachable over `MAY_REPRESENT`, together with the subtypes of each diagnosis reached (empyema under the paired pleural effusion diagnosis, S57), filtered by the context edges (age stage, modality, anatomic scope), ranked by specificity then typicality. The differential of a diagnosis is its siblings under shared findings. No `DIFFERENTIAL_OF` edge type exists.
 
 The precedent is direct. The Radiology Gamuts Ontology, the ontology-backed successor to Reeder and Felson, carries 55,000+ links using exactly two relation types, is-a and may-cause, and produces every differential by traversing incoming causal links to a finding (Budovec, Lam, and Kahn, RadioGraphics 2014; gamuts.net). No source surveyed, across RGO, HPO/Orphanet, SNOMED CT, UMLS, Radiopaedia, and STATdx, stores differentials as diagnosis-to-diagnosis edges; the curated ranked lists in practitioner references are editorial products keyed to one page, which is what a sort key over derived results reproduces.
 
@@ -137,7 +147,7 @@ Relationship types form their own hierarchy: a later, finer type can be declared
 | This family | RGO/Gamuts | RadLex 4.3 OWL | UMLS SN | SNOMED CT | HPO/Orphanet | INTERNIST-1/QMR |
 |---|---|---|---|---|---|---|
 | `SUBTYPE_OF` | is-a | is_a | isa | Is a | is_a | – |
-| `MAY_HAVE_COMPONENT` | – | Has_Part (anatomy) | part_of | – | part_of | – |
+| `HAS_COMPONENT` · `COMPONENT_OF` | – | Has_Part (anatomy) | part_of | – | part_of | – |
 | `MAY_CAUSE` | may-cause | **May_Cause** | causes | Due to | – | – |
 | `MAY_MANIFEST_AS` | (folded into may-cause) | – | manifestation_of | – | the disease-to-phenotype annotation itself | the scored link itself |
 | `OCCURS_WITH` | – | – | co-occurs_with | Associated with | – | – |
@@ -152,10 +162,11 @@ Relationship types form their own hierarchy: a later, finer type can be declared
 
 ## 7. Open questions for review
 
-1. Does `OCCURS_WITH` need an association-strength property, or is untyped co-occurrence enough for alpha?
-2. Does the causal pair take typicality (§3.2, last paragraph)? Assumed yes in the worked examples so they could be written (10 S18, a Claude default); still not decided.
-3. `typicality: excluded` on an edge named `MAY_MANIFEST_AS` (§3.1): live with the naming tension, or split a negative edge type?
-4. The conditionality fork ([exchange §2](../../notes/review-exchange-2026-08-25-extract.md), [`conditional-relationships-memo`](../../notes/conditional-relationships-memo.md)) is unresolved and constrains `MAY_HAVE_COMPONENT`; this catalog takes no position.
-5. Whether relation types themselves carry mappings to their prior-art counterparts (e.g. `MAY_CAUSE` skos:exactMatch RadLex `May_Cause`) or the table above stays documentation.
+Pruned on 23 September to what the dispositions left open. Answered and removed: whether the causal pair takes typicality (her build: it does); the conditionality fork for `MAY_HAVE_COMPONENT` (her two component edges, S58).
 
-**Consequential edits owed elsewhere once this is reviewed:** the [03 §2](./03-draft-structures.md) edge table gains the manifest and progression pairs and the two properties; [00 §2.4](./00-current-understanding.md) and [00 §5.1](./00-current-understanding.md) take the §6 corrections; the ten-exemplar-sets request and the workflow push from the [20 August call](../../notes/working-group-call-2026-08-20-extract.md) remain outstanding.
+1. Does `OCCURS_WITH` need an association-strength property, or is untyped co-occurrence enough for alpha?
+2. `typicality: excluded` on an edge named `MAY_MANIFEST_AS` (§3.1): live with the naming tension, or split a negative edge type?
+3. Whether relation types themselves carry mappings to their prior-art counterparts (e.g. `MAY_CAUSE` skos:exactMatch RadLex `May_Cause`) or the table above stays documentation.
+4. Put to the reviewer with the dispositions: the minimum count and whether `COMPONENT_OF` is satisfied by subtypes of its target (S58); the paired nodes, including a pyelonephritis parent her build argues against (S57); the progression edge between findings (S67); the measurement taxonomy (S60).
+
+**Consequential edits owed elsewhere once this is reviewed:** the [03 §2](./03-draft-structures.md) edge table now carries her edges (done 23 September); [00 §2.4](./00-current-understanding.md) and [00 §5.1](./00-current-understanding.md) take the §6 corrections; the ten-exemplar-sets request and the workflow push from the [20 August call](../../notes/working-group-call-2026-08-20-extract.md) remain outstanding.

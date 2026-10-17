@@ -1,10 +1,10 @@
 ---
 type: Draft Specification
 title: The Mat and the Tree
-description: The current display grammar for the vocabulary's two generated pictures - the mat (one context object, one hop out, cards in relationship containers, no wires) and the tree (an is-a outline of mini-cards) - with the card frame, containers, edge boxes, codes policy, density rules, hover and click layers, and the tooling that renders them.
+description: The current display grammar for the vocabulary's generated pictures - the mat (one context object, one hop out, cards in relationship containers, no wires) on class, element, measurement, and anatomy hubs, the tree (an is-a outline of mini-cards), and the two-plane report picture - with the card frame, inherited markers and defining badges, containers, edge boxes, codes, density, hover and click layers, and tooling.
 tags: [next-gen-schema, display, diagrams, mat, tree, cards, renderer]
 status: draft
-generated: { by: ["human:talkasab", "claude-code/claude-fable-5.1", "codex/gpt-5"], at: 2026-09-09 }
+generated: { by: ["human:talkasab", "claude-code/claude-fable-5.1", "codex/gpt-5", "claude-code/claude-opus-5.5"], at: 2026-09-23 }
 sources:
   - id: decisions
     resource: /docs/next-gen-schema/10-decision-record-2026-09-02.md
@@ -20,7 +20,7 @@ sources:
 
 # The Mat and the Tree
 
-**Status:** Draft, implemented. This is the current state of how the vocabulary is drawn. It is a *display* specification: it says nothing about what the vocabulary is (that is [03](./03-draft-structures.md) and [07](./07-relationship-family.md)) or about the facts in any example (that is [08](./08-worked-examples.md)). Every rule cites its decision in [10](./10-decision-record-2026-09-02.md), where the owner's decisions are marked apart from Claude's proposals and defaults.
+**Status:** Draft, implemented; revised 23 September 2026 for the cleanup onto the reviewer's foundation (S69): the pictures now read her definition graph plus our additions, show inheritance (D36), and draw mats on element, measurement, and anatomy hubs (S74). This is the current state of how the vocabulary is drawn. It is a *display* specification: it says nothing about what the vocabulary is (that is [03](./03-draft-structures.md) and [07](./07-relationship-family.md)) or about the facts in any example (that is [08](./08-worked-examples.md)). Every rule cites its decision in [10](./10-decision-record-2026-09-02.md), where the owner's decisions are marked apart from Claude's proposals and defaults.
 
 ## 1. Two pictures
 
@@ -31,7 +31,7 @@ There are two generated pictures, and they split cleanly (D7):
 - **The mat** is the view of one object, the *context object*, one hop out. It is what a node's page on the site shows, and what a worked example shows when the context object is the family's hub.
 - **The tree** is the zoomed-out is-a view of a family: an outline of mini-cards, indented by subsumption, rooted at a grouping node.
 
-Both are deterministic SVG generated from the canonical graph ([graph README](graph/README.md)) by `tools/render_cards.py`, driven by a view file that names only the kind and the hub. Committed copies live under `diagrams/` and are byte-checked by the bundle checker. The site regenerates them for every node at build time (D26).
+Both are deterministic SVG generated from the merged graph, her definition graph plus our additions ([graph README](graph/README.md)), by `tools/render_cards.py`, driven by a view file that names only the kind and the hub. Committed copies live under `diagrams/` and are byte-checked by the bundle checker. The site regenerates them for every node at build time (D26).
 
 ## 2. The mat
 
@@ -45,7 +45,7 @@ A card brought onto the mat shows its name, its kind, and its own id, and nothin
 
 ```
 ┌ empyema                        ┐
-│ DIAGNOSIS · RDE2_000510        │
+│ DIAGNOSIS · DX-000011          │
 └────────────────────────────────┘
 ```
 
@@ -54,45 +54,48 @@ A card brought onto the mat shows its name, its kind, and its own id, and nothin
 Every card of every kind has the same zones in the same places, like the printed frame of a trading card; an empty zone is still drawn (D15). Top to bottom:
 
 ```
-╔══ pleural effusion ═══════════════════════════════ FINDING · RDE2_000502 ═╗   1 title: name; kind · own id
-║ ⌂ RID1363 “pleural space” · structure                                     ║   2 anatomy: RID with term, scope kind
-║ Fluid within the pleural space beyond the physiologic few millilitres.    ║   3 text: definition, synonyms
-║ synonyms: pleural fluid · hydrothorax                                     ║
-║ ATTRIBUTES                                                                ║   4 attributes: the table
-║  element               id           kind          values / quantity       ║
-║  presence              RDE2_000001  categorical   present · possible · …  ║
-║                                     SNOMED CT 386397008 “Presence”        ║
-║  fluid attenuation     RDE2_000504  quantitative  [hnsf'U] · -20 to 100 · ║
+╔══ part-solid pulmonary nodule ═════════════════════ FINDING · FC-000007 ═╗   1 title: name; kind · own id
+║ (attenuation = part-solid (defining))                                     ║     defining or fixed values as badges
+║ ⌂ RID1301 “lung” · required · region               from pulmonary nodule  ║   2 anatomy: effective scope, strength, kind
+║   refined to descendants of RID34694 “lobe of lung” (root excluded)       ║     and any refinement rule
+║ A pulmonary nodule containing both a solid and a ground-glass component.  ║   3 text: definition, synonyms, note
+║ ELEMENTS                                                                  ║   4 elements, then measurements
+║  pulmonary margin     DE-000039  single-select  smooth · lobulated · …   ║
+║  from pulmonary nodule                                                    ║
+║ MEASUREMENTS                                                              ║
+║  single spatial dimension, method not otherwise specified  MS-900001 …   ║
+║                              recommended: mean diameter MS-000003         ║
 ║ ░ A KIND OF ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ║   5 containers (§2.4)
-║ ░ KINDS OF ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ║
-║ ░ MAY BE CAUSED BY ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ║
-║ RadLex RID34539 “pleural effusion” · SNOMED CT 60046008 “Pleural effusion”║   6 mappings
+║ ░ HAS COMPONENT ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ ║
+║ RadLex RID50152 “part-solid pulmonary nodule”                             ║   6 codes
 ╠══════════╤═════════╤══════════════╤═════════╤═════════╤═════════╤═════════╣   7 stat row
 ║ MODALITY │ REGION  │ SUBSPECIALTY │ SEX     │ AGE     │ COURSE  │ ETIOLOGY║
 ╚══════════╧═════════╧══════════════╧═════════╧═════════╧═════════╧═════════╝
 ```
 
-1. **Title line.** Name at left; kind and own id at right. Base ids are shown for everything (D10).
-2. **Anatomy line.** The anatomic location the object is directly scoped to, as its RID with its preferred term, and the scope kind. An anatomic location carries one id, the RID; no RadLex code is shown beside it (S12). The line is empty when the object has no `SCOPED_TO` edge of its own (§4).
-3. **Text.** Definition, then synonyms, then any note.
-4. **Attributes.** A table on the context object only: element, its id, kind, values or quantity with units, range, and method, and the element's own codes beneath (D14, D12). Values are elliptical: the first few and an ellipsis (D14). Presence is an ordinary row (S9).
+1. **Title line.** Name at left; kind and own id at right (D10). Below the name, a badge for each value constraint the class carries, directly or by inheritance: `attenuation = part-solid (defining)` for a defining constraint, `(fixed)` for a necessary one (S56). A node of ours carries its status at the right, `ours · proposed to reviewer` (S73).
+2. **Anatomy line.** The effective scope: each `SCOPED_TO` target as its RID with its term, its strength, and its kind, with "from <parent>" when inherited (D36, reversing the display side of S13 and C18 under S55). A refinement rule is one line under the scope naming its taxonomy root and whether the root is included. An anatomic location carries one id, the RID (S12).
+3. **Text.** Definition, then synonyms, then any criterion or note.
+4. **Elements and measurements.** Two tables from the effective definition. An element row: name, id, single- or multi-select (declared on the element, S63), and the values, the first few and an ellipsis (D14). A narrowed binding lists only the permitted subset, marked "narrowed" with its strength when present (S64); a modality restriction reads "on CT only". An element fixed by a constraint is not offered as a choice; its badge is in the title. A measurement row: name, id, quantity kind, units, and the method or "not otherwise specified"; a family top bound with a recommended specific measurement shows the recommendation beneath in gray (S61). Inherited rows carry "from <parent>" under the name. Presence is an ordinary row (S9).
 5. **Containers.** §2.4.
-6. **Mappings.** External codes, last, never in the title (D13); each with its term (D11).
-7. **Stat row.** Seven fixed cells, always the bottom of the card: modality, region, subspecialty (D19), sex, age, course, etiology. Each value is the concept's preferred term with its id; "—" when that edge type is unset on the object itself (§4) (D15).
+6. **Codes.** From the node's `bindings`, last, never in the title (D13); each with its term (D11), close, narrower, or broader matches marked.
+7. **Stat row.** Seven fixed cells, always the bottom of the card: modality, region, subspecialty (D19), sex, age, course, etiology. Region is derived from the effective scope through the overlay and drawn as `thorax (derived)` (S66). Items inherited from a parent sit under a gray "from <parent>" line. "—" when the cell has no value; a missing modality means no information, never "all" (S47).
 
 ### 2.4 Containers and edge boxes
 
 A container is one relationship read from the context object's side. Order, fixed; empty containers vanish (D24):
 
-1. a kind of · 2. kinds of · 3. manifests as · 4. may represent · 5. may be caused by · 6. may cause · 7. progresses to · 8. progresses from · 9. occurs with · 10. assessed by · 11. assesses · 12. may have component · 13. may be component of · 14. may be related to
+1. a kind of · 2. kinds of · 3. has component · 4. component of · 5. manifests as · 6. may represent · 7. may be caused by · 8. may cause · 9. progresses to · 10. progresses from · 11. occurs with · 12. assessed by · 13. assesses
+
+Has component and component of are two containers, not a pair of inverses (S58): a class shows "has component" when a `HAS_COMPONENT` edge leaves it and "component of" when a `COMPONENT_OF` edge leaves it, so a complex renal cyst's mat does not claim it has a mural nodule. Progresses to and from apply to findings too (S67). Containers show the hub's own edges; inheritance is shown in the frame (§2.3). The containers "may have component", "may be component of", and "may be related to" were retired with their edges on 23 September.
 
 "Located in" is not a container; it is the anatomy line.
 
-An edge that carries typicality or specificity draws as an **edge box**: a dotted bounding box around the mini-card, with those two values, in gray, riding the bottom border (D9). Nothing else goes on an edge: no `expected` hints, no notes, no edge ids (D9, D18). Those are in the hover detail.
+An edge that carries typicality or specificity draws as an **edge box**: a dotted bounding box around the mini-card, with those two values, in gray, riding the bottom border (D9). A component edge with a minimum count adds "at least n" there (S58). Nothing else goes on an edge: no notes, no status, no edge ids (D9, D18). Those are in the hover detail.
 
 ```
 ╭╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╮
-╎ ┌ striated nephrogram   FINDING · RDE2_000802 ┐ ╎
+╎ ┌ striated nephrogram     FINDING · FC-000026 ┐ ╎
 ╎ └─────────────────────────────────────────────┘ ╎
 ╰╌╌ frequent · highly suggestive ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╯
 ```
@@ -103,15 +106,22 @@ Containment and containers replace edges. The mat has no wires and no arrowheads
 
 ### 2.6 Hover
 
-Every mini-card has a hover detail: a more detailed mini-card, not the full mat (D17). It carries the definition, any directly asserted anatomy line, synonyms, the attribute names, up to six of the card's own connections to third parties with their typicality and specificity, the mappings with terms, and a one-line stat summary. The reveal is CSS inside the SVG, so it works when the SVG is opened alone in a browser and when it is inline in a page; it does not work when the SVG is placed as an image (as on GitHub), where the minimal face has to stand on its own (D16, D26).
+Every mini-card has a hover detail: a more detailed mini-card, not the full mat (D17). It carries the status when the node is ours, the definition, the effective anatomy line, synonyms, the names of the effective elements and measurements, up to six of the card's own connections to third parties with their typicality and specificity, the mappings with terms, and a one-line stat summary. The reveal is CSS inside the SVG, so it works when the SVG is opened alone in a browser and when it is inline in a page; it does not work when the SVG is placed as an image (as on GitHub), where the minimal face has to stand on its own (D16, D26).
 
 ## 3. Codes
 
-Codes appear everywhere a node appears, and a code is never shown without its preferred term (D11). They go about one level down: the class and the element carry codes; the element's values do not appear with codes on the mat (D12). Close matches are marked "(close)". Anatomic locations show their RID and nothing else (S12).
+Codes appear everywhere a node appears, taken from the node's `bindings`, and a code is never shown without its preferred term (D11). They go about one level down: the class and the element carry codes; the element's values do not appear with codes on the mat (D12). Close matches are marked "(close)". Anatomic locations show their RID and nothing else (S12).
 
-## 4. Scope and context are explicit
+## 4. Inheritance is shown, and marked
 
-The renderer reads `SCOPED_TO` and each of the seven context edge types only from the object being drawn. A missing edge renders as unset; it never triggers a walk up `SUBTYPE_OF`. When a subtype needs the same scope, modality, region, subspecialty, sex, age, course, or etiology as its parent, those edges are asserted explicitly on the subtype. `SUBTYPE_OF` is classificatory and does not copy or imply any outgoing edge—not `HAS_ELEMENT`, scope, context, or anything else (S3; S13 rejected).
+**Reversed on 23 September 2026 (D36, applying S55).** Under the reviewer's rule, which the owner took on 16 September, a subtype carries every element, measurement, and edge its parent declares. The mat therefore draws the effective definition that the loader computes: inherited scope, elements, measurements, and context appear on the subtype's mat, each with a "from <parent>" marker, and nothing is copied onto the subtype's own edges (the renderer's tests assert both). The rule this replaced, from 9 September: the renderer read `SCOPED_TO` and each context edge only from the object drawn, a missing edge rendered as unset, and a subtype needing its parent's scope had it asserted again (S3; S13 rejected; the copies were C18, now removed from the graph).
+
+**Mats on other hubs** (S74). `render_cards.py mat <id>` works for any node:
+
+- **A DataElement** shows its values in rank order with the element's select cardinality, its scope and modalities, the classes that bind it (edge boxes mark narrowing), and the classes that fix one of its values.
+- **A Measurement** shows its quantity kind, units, and method or "not otherwise specified", its family (a kind of, kinds of, siblings), the classes that bind it or recommend it, what is interpreted from it, and its components (S60, S61).
+- **An AnatomicLocation** shows what is scoped to it (findings, diagnoses, groupings, elements, and measurements, the discovery query of S62) and its neighbours in the anatomic locations overlay: unsided, left, right, part of, contained by (S53). Anatomy the graph only references is named from the overlay.
+- Any other node shows, per edge type, what points at it.
 
 ## 5. Density
 
@@ -119,24 +129,25 @@ The layout is tight: base type 15 px, small text 12.5 px, titles 24 px, and noth
 
 ## 6. The tree
 
-The tree is an outline of mini-cards: one mini-card per row, indented by subsumption, rooted at the grouping node, every descendant included, with thin guide lines from a parent's left edge to its children. Nothing else is drawn statically: no relationship edges, no labels (D21). Each row has the same hover detail as on the mat.
+The tree is an outline of mini-cards: one mini-card per row, indented by subsumption, rooted at a grouping node or at any finding, diagnosis, or measurement, every descendant included, a subtype's defining value in gray after its name, with thin guide lines from a parent's left edge to its children. Nothing else is drawn statically: no relationship edges, no labels (D21). Each row has the same hover detail as on the mat.
 
 On the site, the tree page adds a click layer (D22): clicking a card draws a dotted edge box (§2.4) around every related card in the visible tree — the relationship in uppercase riding the box's top border, any typicality and specificity in gray on the bottom border, the selected card itself in a solid dark box — and hovering a card previews the same boxes until the pointer leaves. The detail panel (the relationships with their typicality and specificity, plus a fuller card with anatomy, mappings, and stats; names clickable to walk the tree) sits in a sticky column to the right of the diagram, falling back below it on narrow screens; rows are 66 px tall (card plus 16 px) so the border labels fit between rows. The committed SVG is the fully expanded outline with no relationships on it, which is what a static image can honestly carry (D26).
 
 ## 7. The report picture
 
-The report picture places report text at the top, the report's Observation cards and their relationships in the middle, and the shared definitions below. Each Observation points to its subject class, sided anatomic location, and data elements; the definition plane shows the corresponding class relationships, unsided scope, anatomy subtype trees, and element bindings. `tools/render_report.py` validates the text anchors and every vocabulary pointer before it draws the deterministic SVG from JSON Lines ground truth (D27 to D30, S19 to S28).
+The report picture places the report text at the top, its Observations and their relations beneath it in the upper band, titled **PATIENT CONTEXT**, and the definitions they point into in the lower band, **FOUNDATION CONTEXT** (S68, D35). Each Observation points to its subject class, its location, its element values, and its measurements. The Foundation Context shows the subject classes with their family edges, and an anatomy walk from each observed location up to a scope target through the anatomic locations overlay's relations (unsided, part of, contained by, and native is-a), with the satisfying path drawn heavier; when a refinement rule satisfied the scope instead, the rule is a note under the target (S53, D27 to D33). `tools/render_report.py` validates the text anchors and every vocabulary pointer against the effective definition before it draws the deterministic SVG from the JSON Lines fixture. Its line shapes are in its docstring; the fixtures are in `examples/*.report.jsonl` ([08 §4](./08-worked-examples.md)). A report may also be drawn in parts: a figure view, `examples/<slug>.figure.json`, names a report and the Observations to draw; the whole text stays at the top with only the drawn spans colored, the Foundation Context shows only what those Observations reach, and validation still runs on the whole report. The drawing itself follows the picture grammar approved on 3 September (header bands, tinted name-and-value rows, curved labeled arrows, compact mini-cards, anatomy and elements side by side); the rework of 24 September restored it after a rewrite had lost it (S83). Validator findings never appear on the cards.
 
 ## 8. Tooling
 
 | Piece | Where |
 |---|---|
-| Renderer | `tools/render_cards.py`; `mat` and `tree` subcommands, or a view file |
-| Report renderer | `tools/render_report.py`; a text-anchored `*.report.jsonl` file in, deterministic two-plane SVG out |
+| Loader | `tools/foundation.py`: her definition graph plus `graph/*.jsonl`, the effective definition of a class, measurement families, reach; the renderers call its functions on the NetworkX graph it loads, with no adapter (S81) |
+| Renderer | `tools/render_cards.py`; `mat <id>` for any hub and `tree <id>`, or a view file |
+| Report renderer | `tools/render_report.py`; a text-anchored `*.report.jsonl` file in, deterministic two-plane SVG out; `--validate-only` for the checks alone |
 | View files | `examples/*.mat.json`, `examples/*.tree.json`: `{"kind", "hub"}` |
 | Committed pictures | `diagrams/mat-*.svg`, `diagrams/tree-*.svg`, byte-checked by `docs/check_bundle.py` |
-| Site | `tools/build_site.py` renders a mat for every finding, diagnosis, and grouping node, and a tree page with the click layer for every tree view |
-| Object dossiers | `tools/render_neighborhood.py` and `examples/*.{neighborhood,element,location}.json`, the older single-node pictures, unchanged |
+| Site | `tools/build_site.py` renders a page for every node, saying which source it comes from, with a mat on every class, element, measurement, and anatomy page; a tree page with the click layer for every tree view; and a page for every report fixture with a committed picture |
+| Object dossiers | retired 23 September 2026 with their six specs ([archive](archive/2026-09-23-interim-specs/index.md), S74); mats on element, measurement, and anatomy hubs replace them |
 
 ## 9. What this replaced
 

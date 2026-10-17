@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["markdown>=3.6", "pyyaml>=6"]
+# dependencies = ["markdown>=3.6", "pyyaml>=6", "networkx>=3.4,<4"]
 # ///
-"""Build the browsable static site from the canonical graph and the document bundle.
+"""Build the browsable static site from the merged graph and the document bundle.
 
   uv run docs/next-gen-schema/tools/build_site.py [--out site]
 
-Output: one page per node (every edge a link), one page per reified relationship, an index
-per node type, the relationship-type catalog, one page per constellation example with the
-diagram's chips linked, and every document in docs/next-gen-schema and notes rendered from
-Markdown with links rewritten. No server needed: open site/index.html.
+The merged graph is the reviewer's definition graph plus our additions (graph/README.md).
+Output: one page per node of every type, and one per anatomic location the graph references,
+each saying which source the node comes from and carrying the mat where the hub type has one;
+one page per edge; an index per node type; the relationship-type catalog from
+graph/relationships.jsonl; one page per mat and tree view and per report fixture that has a
+committed picture; and every document in docs/next-gen-schema and notes rendered from Markdown
+with links rewritten. No server needed: open site/index.html.
 """
 import argparse, glob, html, json, os, re, shutil, sys
 
@@ -18,18 +21,20 @@ import markdown, yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from graph import load_graph, canonical_text, BASE, EXAMPLES_DIR  # noqa: E402
-from render_cards import Cards, render_view  # noqa: E402
+from graph import dumps, BASE, EXAMPLES_DIR  # noqa: E402  (graph imports requires, so NetworkX is present)
+import foundation  # noqa: E402
+from render_cards import Cards, CONTAINERS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(BASE))
 NOTES = os.path.join(ROOT, "notes")
-DOSSIERS = {"RDE2_000123": "fc-neighborhood.svg", "RDE2_000124": "thyroid-neighborhood.svg", "RDE2_000001": "de-presence.svg",
-            "RDE2_000077": "de-severity.svg", "RDE2_000014": "de-size-mean-diameter.svg", "RID199": "al-common-bile-duct.svg"}
-TYPE_ORDER = ["FindingClass", "Diagnosis", "Grouping", "DataElement", "Value", "AnatomicLocation", "Concept", "RelationshipType"]
+TYPE_ORDER = ["FindingClass", "Diagnosis", "Grouping", "DataElement", "Value", "Measurement", "AnatomicLocation",
+              "AnatomicRefinementRule", "AssessmentScheme", "Etiology", "Modality", "Subspecialty", "Concept", "RelationshipType"]
 TYPE_LABEL = {"FindingClass": "Finding classes", "Diagnosis": "Diagnoses", "Grouping": "Grouping nodes", "DataElement": "Data elements",
-              "Value": "Values", "AnatomicLocation": "Anatomic locations", "Concept": "Concept nodes", "RelationshipType": "Relationship types"}
-CONTEXT_EDGES = {"HAS_ETIOLOGY", "SEEN_ON", "IN_REGION", "IN_SUBSPECIALTY", "SEX", "AGE_APPLICABILITY", "TIME_COURSE"}
-MAP_EDGES = {"exactMatch", "closeMatch"}
+              "Value": "Values", "Measurement": "Measurements", "AnatomicLocation": "Anatomic locations",
+              "AnatomicRefinementRule": "Anatomic refinement rules", "AssessmentScheme": "Assessment schemes", "Etiology": "Etiologies",
+              "Modality": "Modalities", "Subspecialty": "Subspecialties", "Concept": "Concept nodes", "RelationshipType": "Relationship types"}
+MAT_TYPES = {"FindingClass", "Diagnosis", "Grouping", "DataElement", "Measurement", "AnatomicLocation"}
+CONTEXT_EDGES = {"HAS_ETIOLOGY", "SEEN_ON", "IN_SUBSPECIALTY", "SEX", "AGE_APPLICABILITY", "TIME_COURSE"}
 
 CSS = """
 :root{--ink:#1f2937;--muted:#64748b;--rule:#e2e8f0;--bg:#ffffff;--soft:#f8fafc;--link:#1d4ed8}
@@ -45,7 +50,8 @@ h1{font-size:26px;margin:.2em 0 .3em}h2{font-size:17px;letter-spacing:.06em;text
 h3{font-size:16px;margin-top:1.4em}
 .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.03em;border:1px solid transparent;margin-right:6px}
 .b-FindingClass{background:#eff6ff;color:#1e3a8a;border-color:#bfdbfe}.b-Diagnosis{background:#f5f3ff;color:#4c1d95;border-color:#ddd6fe}.b-Grouping{background:#f8fafc;color:#334155;border-color:#cbd5e1}
-.b-DataElement,.b-Value{background:#f0fdf4;color:#14532d;border-color:#bbf7d0}.b-AnatomicLocation{background:#fffbeb;color:#78350f;border-color:#fde68a}.b-Concept,.b-RelationshipType{background:#f8fafc;color:#475569;border-color:#cbd5e1}
+.b-DataElement,.b-Value{background:#f0fdf4;color:#14532d;border-color:#bbf7d0}.b-Measurement{background:#f0fdfa;color:#134e4a;border-color:#99f6e4}.b-AnatomicLocation,.b-AnatomicRefinementRule{background:#fffbeb;color:#78350f;border-color:#fde68a}.b-AssessmentScheme{background:#fff1f2;color:#881337;border-color:#fecdd3}.b-Concept,.b-RelationshipType,.b-Etiology,.b-Modality,.b-Subspecialty{background:#f8fafc;color:#475569;border-color:#cbd5e1}
+.b-ours{background:#fff7ed;color:#9a3412;border-color:#fed7aa}.b-hers{background:#f8fafc;color:#334155;border-color:#cbd5e1}
 .meta{color:var(--muted);font-size:13px}.defn{font-size:16px;max-width:820px}.note{background:#fffbeb;border-left:3px solid #f59e0b;padding:8px 12px;margin:10px 0;font-size:14px}
 table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--rule)}th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
 code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}pre{background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:12px;overflow-x:auto}
@@ -80,13 +86,18 @@ def fname(nid): return re.sub(r"[^A-Za-z0-9_.-]", "_", nid)
 class Site:
     def __init__(self, out):
         self.out = out
-        self.g = load_graph()
+        self.g = foundation.load()                 # the NetworkX graph; queried only through foundation's functions
         self.views = {}
         for p in sorted(glob.glob(os.path.join(EXAMPLES_DIR, "*.mat.json")) + glob.glob(os.path.join(EXAMPLES_DIR, "*.tree.json"))):
             v = json.load(open(p, encoding="utf-8")); v["file"] = os.path.basename(p)
             self.views[os.path.basename(p).rsplit(".", 2)[0] + "-" + v["kind"]] = v
         self.cards = Cards(self.g)
-        self.reltypes = {n["id"]: n for n in self.g.nodes.values() if n["node"] == "RelationshipType"}
+        self.reltypes = self.g.graph["relationships"]
+        # every anatomic location the graph references gets a page, whether or not it is a node
+        refs = {x for e in foundation.edges(self.g) for x in (e["from"], e["to"]) if isinstance(x, str) and x.startswith("RID")}
+        self.anatomy_pages = sorted(r for r in refs if foundation.node(self.g, r) is None and self.cards.known(r))
+        self.pages = {n["id"] for n in foundation.nodes(self.g)} | set(self.anatomy_pages)
+        self.reports = self.find_reports()
         self.search = []
 
     # ---- helpers -------------------------------------------------------------------
@@ -94,21 +105,23 @@ class Site:
     def edge_href(self, eid, rel): return f'{rel}edges/{fname(eid)}.html'
 
     def link(self, nid, rel, with_type=False):
-        n = self.g.nodes.get(nid)
-        if not n:
-            return f'<code>{esc(nid)}</code>'
+        n = self.cards.node(nid)
+        if not n or nid not in self.pages:
+            return f'<code>{esc(nid)}</code>' + (f' {esc(n["name"])}' if n else "")
         t = f' <span class="rid">{esc(n["node"])}</span>' if with_type else ''
         return f'<a href="{self.node_href(nid, rel)}">{esc(n["name"])}</a>{t}'
+
+    def source_badge(self, ident):
+        if foundation.is_foundation(self.g, ident): return '<span class="badge b-hers">the reviewer\'s definition graph</span>'
+        if foundation.origin(self.g, ident): return f'<span class="badge b-ours">ours · {esc(foundation.origin(self.g, ident))}</span>'
+        return '<span class="badge b-hers">anatomic locations overlay</span>'
 
     def props_html(self, e, rel):
         p = dict(e.get("props", {}))
         bits = []
         for k in ("typicality", "specificity"):
             if k in p: bits.append(f'{k} {esc(p.pop(k)).replace("_", " ")}')
-        if "expected" in p:
-            bits.append("expected " + "; ".join(f'{esc(k)}: {esc(v)}' for k, v in sorted(p.pop("expected").items())))
         for k, v in sorted(p.items()):
-            if k == "display": continue
             bits.append(f'{esc(k)} {esc(v)}' if not isinstance(v, bool) else esc(k))
         s = " · ".join(bits)
         if e.get("id"):
@@ -128,159 +141,134 @@ class Site:
         open(full, "w", encoding="utf-8").write(doc)
 
     def linked_svg(self, svg, rel):
-        return re.sub(r'<g class="mini" id="m-([^"]+)" data-node="([^"]+)">(.*?)</g>',
-                      lambda m: f'<a href="{self.node_href(m.group(2), rel)}"><g class="mini" id="m-{m.group(1)}" data-node="{m.group(2)}">{m.group(3)}</g></a>', svg, flags=re.S)
+        def sub(m):
+            g = f'<g class="mini" id="m-{m.group(1)}" data-node="{m.group(2)}">{m.group(3)}</g>'
+            return f'<a href="{self.node_href(m.group(2), rel)}">{g}</a>' if m.group(2) in self.pages else g
+        return re.sub(r'<g class="mini" id="m-([^"]+)" data-node="([^"]+)">(.*?)</g>', sub, svg, flags=re.S)
 
     # ---- node pages ------------------------------------------------------------------
     def values_table(self, eid, rel):
-        vals = [(e, self.g.nodes[e["to"]]) for e in self.g.out_edges(eid) if e["edge"] == "member" and e["to"] in self.g.nodes]
-        vals.sort(key=lambda t: (t[0].get("props", {}).get("rank", 0), t[1]["id"]))
+        vals = foundation.values(self.g, eid)
         if not vals: return ""
         rows = []
-        for e, v in vals:
-            codes = ", ".join(f'{esc(m["to"])} “{esc(m.get("props", {}).get("display", ""))}”' for m in self.g.out_edges(v["id"]) if m["edge"] in MAP_EDGES)
-            rank = e.get("props", {}).get("rank", "")
-            rows.append(f'<tr><td><a href="{self.node_href(v["id"], rel)}">{esc(v["name"])}</a></td><td><code>{esc(v.get("value",""))}</code></td>'
-                        f'<td>{esc(rank)}</td><td>{esc(v.get("definition",""))}</td><td class="rid">{codes}</td></tr>')
-        return f'<h2>Values · skos:member ×{len(vals)}</h2><table><tr><th>value</th><th>machine value</th><th>rank</th><th>definition</th><th>codes</th></tr>{"".join(rows)}</table>'
+        for v in vals:
+            rank = [e.get("props", {}).get("rank", "") for e in foundation.in_(self.g, v["id"], "HAS_VALUE")]
+            codes = ", ".join(self.cards.code_str(*m) for m in self.cards.mappings(v["id"]))
+            rows.append(f'<tr><td><a href="{self.node_href(v["id"], rel)}">{esc(v["name"])}</a></td><td><code>{esc(v.get("value", ""))}</code></td>'
+                        f'<td>{esc(rank[0] if rank else "")}</td><td>{esc(v.get("definition", ""))}</td><td class="rid">{esc(codes)}</td></tr>')
+        return f'<h2>Values · HAS_VALUE ×{len(vals)}</h2><table><tr><th>value</th><th>machine value</th><th>rank</th><th>definition</th><th>codes</th></tr>{"".join(rows)}</table>'
+
+    def edge_list(self, edges, rel, side):
+        return '<ul class="edges">' + "".join(f'<li>{self.link(e[side], rel, True) if self.cards.known(e[side]) else self.binding_desc(e[side], rel)} {self.props_html(e, rel)}</li>' for e in edges) + "</ul>"
 
     def node_page(self, n):
         nid, rel = n["id"], "../"
         t = n["node"]
-        head = f'<span class="badge b-{t}">{esc(t)}</span>'
-        if n.get("entity_type"): head += f'<span class="badge b-{t}">entity_type: {esc(n["entity_type"])}</span>'
-        if n.get("kind"): head += f'<span class="badge b-{t}">{esc(n["kind"])}{" · ordered" if n.get("ordered") else ""}{" · multi-select" if n.get("multi_select") else ""}</span>'
+        head = f'<span class="badge b-{t}">{esc(t)}</span>' + self.source_badge(nid)
+        st = n.get("status")
+        if st and t != "Concept": head += f'<span class="badge b-ours">status: {esc(st)}</span>'
+        if n.get("select_cardinality"): head += f'<span class="badge b-{t}">{esc(n["select_cardinality"])}-select</span>'
         if n.get("scheme"): head += f'<span class="badge b-{t}">{esc(n["scheme"])}</span>'
-        meta = " · ".join(filter(None, [nid, f'v{n["version"]}' if n.get("version") else None, n.get("status"), n.get("status_date"),
-                                        f'defined in {self.g.origin[nid][0]}' if nid in self.g.origin else None]))
+        ver = n.get("version") if isinstance(n.get("version"), dict) else {}
+        meta = " · ".join(filter(None, [nid, f'version {ver.get("number")} ({ver.get("status")})' if ver else None]))
         body = [f'<div>{head}</div><h1>{esc(n["name"])}</h1><div class="meta">{esc(meta)}</div>']
         if n.get("definition"): body.append(f'<p class="defn">{esc(n["definition"])}</p>')
         syn = n.get("synonyms") or []
         if syn:
             body.append('<p class="meta">Synonyms: ' + " · ".join(f'{esc(s["term"])}' + (f' <i>({esc(s["type"])})</i>' if s.get("type") not in (None, "synonym") else "") for s in syn) + "</p>")
-        if n.get("note"): body.append(f'<div class="note">{esc(n["note"])}</div>')
-        if t == "DataElement":
-            q = [f'{k}: {esc(n[k])}' for k in ("quantity_type", "units", "min", "max", "step") if n.get(k) is not None]
-            if q: body.append('<p class="meta">' + " · ".join(q) + "</p>")
-            if n.get("method"): body.append(f'<p><b>Method.</b> {esc(n["method"])}</p>')
+        for key in ("criterion", "note"):
+            if n.get(key): body.append(f'<div class="note">{esc(n[key])}</div>')
         if t == "RelationshipType":
-            rows = [(k, n[k]) for k in ("formal", "inverse", "symmetric", "transitive", "domain", "range", "props") if n.get(k) is not None]
+            rows = [(k, n[k]) for k in ("inverse", "symmetric", "domain", "range", "props") if n.get(k) is not None]
             body.append("<table>" + "".join(f'<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>' for k, v in rows) + "</table>")
-            uses = [e for e in self.g.edges if e["edge"] == nid]
-            body.append(f'<h2>Assertions of this type ×{len(uses)}</h2>' + self.edge_table(uses, rel))
-        if t in ("AnatomicLocation",) and n.get("owner"):
-            body.append(f'<p class="meta">{esc(n["owner"])}</p>')
-        # the mat: the node as context object, one hop out
-        if t in ("FindingClass", "Diagnosis", "Grouping"):
-            body.append('<h2>Mat</h2><p class="meta">Hover a card for its detail; click it to go to its own mat.</p><div class="diagram">' + self.linked_svg(self.cards.mat(nid), rel) + "</div>")
-            trees = [k for k, v in self.views.items() if v["kind"] == "tree" and nid in self.tree_members(v["hub"])]
-            if trees: body.append('<p class="meta">In the tree: ' + " · ".join(f'<a href="{rel}examples/{k}.html">{esc(self.g.nodes[self.views[k]["hub"]]["name"])}</a>' for k in trees) + "</p>")
-            if nid == "RDE2_000800":
-                body.append(f'<p class="meta">In a report: <a href="{rel}examples/pyelonephritis-report.html">one report, two planes</a></p>')
-        if nid in DOSSIERS:
-            body.append(f'<h2>Dossier</h2><div class="diagram"><img src="{rel}docs/next-gen-schema/diagrams/{DOSSIERS[nid]}" alt="dossier diagram for {esc(n["name"])}"></div>')
-        outs, ins = self.g.out_edges(nid), self.g.in_edges(nid)
-        # elements
-        els = [e for e in outs if e["edge"] == "HAS_ELEMENT"]
-        if els:
-            rows = []
-            for e in els:
-                el = self.g.nodes.get(e["to"], {"name": e["to"]})
-                vals = [self.g.nodes[m["to"]]["name"] for m in self.g.out_edges(e["to"]) if m["edge"] == "member" and m["to"] in self.g.nodes]
-                p = e.get("props", {})
-                rows.append(f'<tr><td>{self.link(e["to"], rel)}</td><td>{esc(el.get("kind",""))}</td>'
-                            f'<td>{esc(p.get("note",""))}</td><td>{esc(", ".join(vals))}</td><td class="rid">{self.props_html({"id": e.get("id")}, rel) if e.get("id") else ""}</td></tr>')
-            body.append(f'<h2>Elements · HAS_ELEMENT ×{len(els)}</h2><table><tr><th>element</th><th>kind</th><th>note</th><th>values</th><th>binding id</th></tr>{"".join(rows)}</table>')
-        body.append(self.values_table(nid, rel))
+            body.append(f'<p class="meta"><a href="{rel}relationships/{fname(nid)}.html">every assertion of this type</a></p>')
+        if t in MAT_TYPES:
+            body.append('<h2>Mat</h2><p class="meta">Hover a card for its detail; click it to go to its own page.</p><div class="diagram">' + self.linked_svg(self.cards.mat(nid), rel) + "</div>")
+        trees = [k for k, v in self.views.items() if v["kind"] == "tree" and nid in self.tree_members(v["hub"])]
+        if trees: body.append('<p class="meta">In the tree: ' + " · ".join(f'<a href="{rel}examples/{k}.html">{esc(self.cards.name(self.views[k]["hub"]))}</a>' for k in trees) + "</p>")
+        reps = [slug for slug, r in self.reports.items() if nid in r["subjects"]]
+        if reps: body.append('<p class="meta">In a report: ' + " · ".join(f'<a href="{rel}examples/{slug}-report.html">{esc(self.reports[slug]["title"])}</a>' for slug in reps) + "</p>")
+        if t == "DataElement": body.append(self.values_table(nid, rel))
         if t == "Value":
-            par = [e["from"] for e in ins if e["edge"] == "member"]
+            par = [e["from"] for e in foundation.in_(self.g, nid, "HAS_VALUE")]
             if par: body.append(f'<h2>Value of</h2><p>{self.link(par[0], rel, True)}</p>')
-        # relationships out
+        outs, ins = foundation.out(self.g, nid), foundation.in_(self.g, nid)
         groups = {}
         for e in outs:
-            if e["edge"] in ("HAS_ELEMENT", "member") or e["edge"] in MAP_EDGES or e["edge"] in CONTEXT_EDGES: continue
+            if e["edge"] == "HAS_VALUE" or e["edge"] in CONTEXT_EDGES: continue
             groups.setdefault(e["edge"], []).append(e)
         for et in sorted(groups):
             rt = self.reltypes.get(et, {})
-            items = []
-            for e in groups[et]:
-                if et == "INTERPRETED_FROM":
-                    b = self.g.edge_by_id(e["to"])
-                    tgt = (f'the {self.link(b["to"], rel)} binding on {self.link(b["from"], rel)} (<a href="{self.edge_href(e["to"], rel)}">{esc(e["to"])}</a>)'
-                           if b else self.link(e["to"], rel, True))
-                else:
-                    tgt = self.link(e["to"], rel, True)
-                items.append(f'<li>{tgt} {self.props_html(e, rel)}</li>')
-            body.append(f'<h2><a href="{rel}relationships/{fname(et)}.html">{esc(et)}</a> · {esc(rt.get("name", et))}</h2><ul class="edges">{"".join(items)}</ul>')
-        # relationships in
+            body.append(f'<h2><a href="{rel}relationships/{fname(et)}.html">{esc(et)}</a> · {esc(rt.get("name", et))}</h2>' + self.edge_list(groups[et], rel, "to"))
         groups = {}
         for e in ins:
-            if e["edge"] == "member": continue
+            if e["edge"] == "HAS_VALUE": continue
             groups.setdefault(e["edge"], []).append(e)
         for et in sorted(groups):
             rt = self.reltypes.get(et, {})
             label = rt.get("inverse") or (f'{et} (symmetric)' if rt.get("symmetric") else f'← {et}')
-            title = {"HAS_ELEMENT": "BOUND_BY · bound by", "SCOPED_TO": "SCOPE_OF · classes scoped here"}.get(et, f'{label} · inverse of {et}')
-            items = [f'<li>{self.link(e["from"], rel, True)} {self.props_html(e, rel)}</li>' for e in groups[et]]
-            body.append(f'<h2>{esc(title)}</h2><ul class="edges">{"".join(items)}</ul>')
+            body.append(f'<h2>{esc(label)} · inverse of {esc(et)}</h2>' + self.edge_list(groups[et], rel, "from"))
         ctx = [e for e in outs if e["edge"] in CONTEXT_EDGES]
         if ctx:
-            body.append('<h2>Context</h2><p>' + " · ".join(f'{esc(e["edge"])} {self.link(e["to"], rel)}' + (f' <span class="props">{esc(e["props"]["note"])}</span>' if e.get("props", {}).get("note") else "") for e in ctx) + "</p>")
-        maps = [e for e in outs if e["edge"] in MAP_EDGES]
+            body.append('<h2>Context</h2><p>' + " · ".join(f'{esc(e["edge"])} {self.link(e["to"], rel)}' for e in ctx) + "</p>")
+        maps = self.cards.mappings(nid)
         if maps:
-            rows = "".join(f'<tr><td>{esc(e["to"].split(":",1)[0])}</td><td><code>{esc(e["to"].split(":",1)[1])}</code></td><td>{esc(e.get("props",{}).get("display",""))}</td><td>skos:{esc(e["edge"])}</td></tr>' for e in maps)
-            body.append(f'<h2>Mappings</h2><table><tr><th>system</th><th>code</th><th>term as stated there</th><th>match</th></tr>{rows}</table>')
-        ex = [k for k, v in self.views.items() if v["hub"] == nid or (v["kind"] == "tree" and nid in self.tree_members(v["hub"]))]
+            rows = "".join(f'<tr><td>{esc(s)}</td><td><code>{esc(c)}</code></td><td>{esc(d)}</td><td>skos:{esc(m)}</td></tr>' for s, c, d, m in maps)
+            body.append(f'<h2>Codes</h2><table><tr><th>system</th><th>code</th><th>term as stated there</th><th>match</th></tr>{rows}</table>')
+        ex = [k for k, v in self.views.items() if v["hub"] == nid]
         if ex:
-            body.append('<h2>Appears in</h2><p>' + " · ".join(f'<a href="{rel}examples/{k}.html">{esc(self.g.nodes[self.views[k]["hub"]]["name"])}: the {self.views[k]["kind"]}</a>' for k in ex) + "</p>")
+            body.append('<h2>Appears in</h2><p>' + " · ".join(f'<a href="{rel}examples/{k}.html">{esc(self.cards.name(self.views[k]["hub"]))}: the {self.views[k]["kind"]}</a>' for k in ex) + "</p>")
         self.page(f"nodes/{fname(nid)}.html", n["name"], "".join(body), rel)
         self.search.append({"t": n["name"], "u": f"nodes/{fname(nid)}.html", "k": t, "s": nid + " " + " ".join(s["term"] for s in syn)})
 
     def edge_table(self, edges, rel):
-        rows = "".join(f'<tr><td>{self.link(e["from"], rel, True)}</td><td class="rid">{esc(e["edge"])}</td><td>{self.link(e["to"], rel, True) if e["to"] in self.g.nodes else (self.binding_desc(e["to"], rel) if self.g.edge_by_id(e["to"]) else "<code>" + esc(e["to"]) + "</code>")}</td><td>{self.props_html(e, rel) or esc(e.get("props", {}).get("display", ""))}</td></tr>'
+        rows = "".join(f'<tr><td>{self.link(e["from"], rel, True)}</td><td class="rid">{esc(e["edge"])}</td><td>{self.link(e["to"], rel, True) if self.cards.known(e["to"]) else self.binding_desc(e["to"], rel)}</td><td>{self.props_html(e, rel)}</td></tr>'
                        for e in sorted(edges, key=lambda e: (e["from"], e["to"])))
         return f'<table><tr><th>from</th><th>edge</th><th>to</th><th>properties</th></tr>{rows}</table>'
 
     def binding_desc(self, eid, rel):
-        b = self.g.edge_by_id(eid)
+        b = foundation.edge_by_id(self.g, eid)
         if not b: return f'<code>{esc(eid)}</code>'
         return f'the {self.link(b["to"], rel)} binding on {self.link(b["from"], rel)} (<a href="{self.edge_href(eid, rel)}">{esc(eid)}</a>)'
 
     def edge_page(self, e):
         rel = "../"
         rt = self.reltypes.get(e["edge"], {})
-        body = [f'<span class="badge b-RelationshipType">reified relationship</span><h1>{esc(e["id"])}</h1>',
-                f'<p class="defn">{self.link(e["from"], rel, True)} <b>{esc(e["edge"])}</b> {self.link(e["to"], rel, True) if e["to"] in self.g.nodes else esc(e["to"])}</p>',
+        body = [f'<span class="badge b-RelationshipType">edge</span>{self.source_badge(e["id"])}<h1>{esc(e["id"])}</h1>',
+                f'<p class="defn">{self.link(e["from"], rel, True)} <b>{esc(e["edge"])}</b> {self.link(e["to"], rel, True) if self.cards.known(e["to"]) else self.binding_desc(e["to"], rel)}</p>',
                 f'<p>{self.props_html({k: v for k, v in e.items() if k != "id"}, rel)}</p>',
                 f'<p class="meta">{esc(rt.get("definition", ""))}</p>']
-        cites = [x for x in self.g.edges if x["to"] == e["id"]]
+        cites = [x for x in foundation.edges(self.g) if x["to"] == e["id"]]
         if cites: body.append("<h2>Cited by</h2>" + self.edge_table(cites, rel))
         self.page(f'edges/{fname(e["id"])}.html', e["id"], "".join(body), rel)
-        self.search.append({"t": f'{e["id"]} ({e["edge"]})', "u": f'edges/{fname(e["id"])}.html', "k": "relationship"})
 
     # ---- index pages -----------------------------------------------------------------
+    def nodes_of(self, t):
+        nodes = foundation.by_type(self.g, t)
+        if t == "AnatomicLocation": nodes = nodes + [self.cards.node(r) for r in self.anatomy_pages]
+        return sorted(nodes, key=lambda n: n["name"].lower())
+
     def type_index(self, t):
-        nodes = sorted(self.g.by_type(t), key=lambda n: n["name"].lower())
-        rows = "".join(f'<tr><td>{self.link(n["id"], "../")}</td><td class="rid">{esc(n["id"])}</td><td class="rid">{esc(n.get("entity_type") or n.get("kind") or n.get("scheme") or "")}</td>'
+        nodes = self.nodes_of(t)
+        rows = "".join(f'<tr><td>{self.link(n["id"], "../")}</td><td class="rid">{esc(n["id"])}</td><td class="rid">{"ours" if foundation.origin(self.g, n["id"]) and not foundation.is_foundation(self.g, n["id"]) else ""}</td>'
                        f'<td>{esc((n.get("definition") or "")[:160])}</td></tr>' for n in nodes)
-        body = f'<span class="badge b-{t}">{esc(t)}</span><h1>{esc(TYPE_LABEL[t])} · {len(nodes)}</h1><table><tr><th>name</th><th>id</th><th></th><th>definition</th></tr>{rows}</table>'
+        body = f'<span class="badge b-{t}">{esc(t)}</span><h1>{esc(TYPE_LABEL[t])} · {len(nodes)}</h1><table><tr><th>name</th><th>id</th><th>source</th><th>definition</th></tr>{rows}</table>'
         self.page(f"types/{t}.html", TYPE_LABEL[t], body, "../")
 
     def browse(self):
-        cards = "".join(f'<div class="card"><h3><a href="types/{t}.html">{esc(TYPE_LABEL[t])}</a></h3><p>{len(self.g.by_type(t))} nodes</p></div>' for t in TYPE_ORDER)
+        cards = "".join(f'<div class="card"><h3><a href="types/{t}.html">{esc(TYPE_LABEL[t])}</a></h3><p>{len(self.nodes_of(t))} nodes</p></div>' for t in TYPE_ORDER)
         self.page("browse.html", "Browse", f'<h1>Browse the graph</h1><div class="cards">{cards}</div>', "")
 
     def relationships(self):
         rows = []
         for rid in sorted(self.reltypes):
-            n = self.reltypes[rid]; cnt = sum(1 for e in self.g.edges if e["edge"] == rid)
+            n = self.reltypes[rid]; uses = foundation.edges(self.g, rid)
             rows.append(f'<tr><td><a href="relationships/{fname(rid)}.html">{esc(rid)}</a></td><td>{esc(n.get("inverse") or ("symmetric" if n.get("symmetric") else ""))}</td>'
-                        f'<td class="rid">{esc(n.get("formal",""))}</td><td class="rid">{esc(n.get("domain",""))} → {esc(n.get("range",""))}</td><td class="rid">{esc(", ".join(n.get("props") or []))}</td><td>{cnt}</td></tr>')
-            uses = [e for e in self.g.edges if e["edge"] == rid]
-            self.page(f"relationships/{fname(rid)}.html", rid, f'<span class="badge b-RelationshipType">RelationshipType</span><h1>{esc(rid)} · {esc(n.get("name",""))}</h1>'
-                      f'<p class="defn">{esc(n.get("definition",""))}</p><p class="meta">{self.link(rid, "../")} · node page</p><h2>Assertions ×{len(uses)}</h2>' + self.edge_table(uses, "../"), "../")
-        self.page("relationships.html", "Relationship types", f'<h1>Relationship types</h1><p class="meta">The catalog of 07 §1 plus the structural edges of 03 §2, as declared in the graph.</p>'
-                  f'<table><tr><th>type</th><th>inverse</th><th>formal</th><th>domain → range</th><th>properties</th><th>uses</th></tr>{"".join(rows)}</table>', "")
+                        f'<td class="rid">{esc(", ".join(n.get("domain") or []))} → {esc(", ".join(n.get("range") or []))}</td><td class="rid">{esc(", ".join(n.get("props") or []))}</td><td>{len(uses)}</td></tr>')
+            self.page(f"relationships/{fname(rid)}.html", rid, f'<span class="badge b-RelationshipType">RelationshipType</span><h1>{esc(rid)} · {esc(n.get("name", ""))}</h1>'
+                      f'<p class="defn">{esc(n.get("definition", ""))}</p><p class="meta">{self.link(rid, "../")} · node page</p><h2>Assertions ×{len(uses)}</h2>' + self.edge_table(uses, "../"), "../")
+        self.page("relationships.html", "Relationship types", '<h1>Relationship types</h1><p class="meta">As declared in graph/relationships.jsonl: the reviewer\'s edges, widened where the dispositions need it, plus ours (graph README).</p>'
+                  f'<table><tr><th>type</th><th>inverse</th><th>domain → range</th><th>properties</th><th>uses</th></tr>{"".join(rows)}</table>', "")
 
     def tree_members(self, root):
         out, stack = [], [root]
@@ -296,17 +284,15 @@ class Site:
         c = self.cards
         info = {}
         for nid in members:
-            n = self.g.nodes[nid]
-            anat, _ = c.anatomy_str(nid)
+            n = self.cards.node(nid)
             rels = []
-            for label, etype, direction in __import__("render_cards").CONTAINERS:
-                for e in self.g.edges:
-                    if e["edge"] != etype: continue
-                    other = None
-                    if direction in ("out", "both") and e["from"] == nid and e["to"] in members: other = e["to"]
-                    elif direction in ("in", "both") and e["to"] == nid and e["from"] in members: other = e["from"]
-                    if other: rels.append({"label": label.lower(), "other": other, "props": c.edge_line(e)})
-            ctx = {k: [c.name(x) for x in v[0]] for k, v in c.context(nid).items() if v[0]}
+            for label, etype, direction in CONTAINERS:
+                for e in (foundation.out(self.g, nid, etype) if direction in ("out", "both") else []):
+                    if e["to"] in members: rels.append({"label": label.lower(), "other": e["to"], "props": c.edge_line(e)})
+                for e in (foundation.in_(self.g, nid, etype) if direction in ("in", "both") else []):
+                    if e["from"] in members: rels.append({"label": label.lower(), "other": e["from"], "props": c.edge_line(e)})
+            ctx = {k: [text for text, _ in v] for k, v in c.context(nid).items() if v}
+            anat = " · ".join(s + (f' (from {c.name(frm)})' if frm else "") for s, frm in c.anatomy_lines(nid)) or "⌂ —"
             info[nid] = {"name": n["name"], "kind": c.kind(nid), "definition": n.get("definition", ""), "anatomy": anat,
                          "mappings": [c.code_str(*m) for m in c.mappings(nid)], "context": ctx, "rels": rels, "href": self.node_href(nid, rel)}
         js = """
@@ -324,7 +310,7 @@ el('rect',{x:bx,y:by,width:bw,height:bh,rx:9,fill:'none',stroke:'#94a3b8','strok
 var cx=bx+12;byOther[other].labels.forEach(function(lbl){cx+=borderLabel(cx,by,lbl,'#7c3aed',false)});
 var px=bx+bw-10;byOther[other].props.forEach(function(p){px-=borderLabel(px,by+bh,p,'#64748b',true)})});}
 function fillPanel(id){var d=INFO[id];
-var h='<div class="tp-head"><b>'+d.name+'</b> <span class="rid">'+d.kind+' · '+id+'</span> · <a href="'+d.href+'">open its mat</a></div>';
+var h='<div class="tp-head"><b>'+d.name+'</b> <span class="rid">'+d.kind+' · '+id+'</span> · <a href="'+d.href+'">open its page</a></div>';
 if(d.definition)h+='<p>'+d.definition+'</p>';h+='<p class="meta">'+d.anatomy+'</p>';
 if(d.rels.length){h+='<h4>Relationships within this tree</h4><ul>';d.rels.forEach(function(r){h+='<li><span class="lbl">'+r.label+'</span> <a href="#" data-go="'+r.other+'">'+INFO[r.other].name+'</a>'+(r.props?' <span class="props">'+r.props+'</span>':'')+'</li>'});h+='</ul>'}else{h+='<p class="meta">No relationships to other members of this tree.</p>'}
 if(d.mappings.length)h+='<p class="meta">'+d.mappings.join(' · ')+'</p>';
@@ -338,40 +324,48 @@ g.addEventListener('mouseleave',function(){draw(pinned)})});
 })();""" % json.dumps(info, ensure_ascii=False)
         return js
 
+    def find_reports(self):
+        """Report fixtures with a committed picture: examples/<slug>.report.jsonl and diagrams/report-<slug>.svg."""
+        out = {}
+        for p in sorted(glob.glob(os.path.join(EXAMPLES_DIR, "*.report.jsonl"))):
+            slug = os.path.basename(p)[:-len(".report.jsonl")]
+            svg = os.path.join(BASE, "diagrams", f"report-{slug}.svg")
+            if not os.path.exists(svg): continue
+            rows = [json.loads(line) for line in open(p, encoding="utf-8") if line.strip()]
+            text = next((r.get("text", "") for r in rows if "report" in r), "")
+            subjects = {r["subject"] for r in rows if r.get("subject")}
+            out[slug] = {"path": p, "svg": svg, "text": text, "subjects": subjects, "title": f'{slug.replace("-", " ")}: one report, two planes'}
+        return out
+
     def examples(self):
         cards = []
         for k, v in self.views.items():
             rel = "../"
-            hub = self.g.nodes[v["hub"]]
-            title = f'{hub["name"]}: the {v["kind"]}'
+            title = f'{self.cards.name(v["hub"])}: the {v["kind"]}'
             if v["kind"] == "mat":
                 diagram = f'<div class="diagram">{self.linked_svg(self.cards.mat(v["hub"]), rel)}</div>'
-                intro = "One context object, drawn in full, with everything one relationship away as cards in labelled containers. Hover a card for its detail; click it to open its own mat."
+                intro = "One context object, drawn in full, with everything one relationship away as cards in labelled containers. Hover a card for its detail; click it to open its own page."
             else:
                 intro = "The is-a outline of the family: one mini-card per row, indented by subsumption. Hover a card to preview its relationships as labelled boxes; click to pin them and open the detail panel."
                 diagram = ('<div class="tree-layout"><div class="diagram">' + self.cards.tree(v["hub"]) + '</div>'
                            '<div id="treepanel" class="treepanel"><p class="meta">Click a card in the tree: its relationships within the tree are boxed on the outline and detailed here.</p></div></div>'
                            f'<script>document.querySelector("main").classList.add("tree-page");{self.tree_page_js(v["hub"], rel)}</script>')
             body = (f'<h1>{esc(title)}</h1><p class="meta">{intro} · View: <a href="{rel}docs/next-gen-schema/examples/{v["file"]}">{v["file"]}</a> · '
-                    f'discussed in <a href="{rel}docs/next-gen-schema/08-worked-examples.html">08</a> · decisions in <a href="{rel}docs/plans/2026-09-02-mat-and-tree-decisions.html">the mat-and-tree document</a></p>'
+                    f'discussed in <a href="{rel}docs/next-gen-schema/08-worked-examples.html">08</a> · display rules in <a href="{rel}docs/next-gen-schema/09-mat-and-tree.html">09</a></p>'
                     f'{diagram}')
             self.page(f"examples/{k}.html", title, body, rel)
             cards.append(f'<div class="card"><h3><a href="examples/{k}.html">{esc(title)}</a></h3><p>{esc(intro[:120])}…</p></div>')
             self.search.append({"t": title, "u": f"examples/{k}.html", "k": "example"})
-        report_title = "One report, two planes"
-        report_intro = "Report TEXT on top, with faint arrows to relevant Observations below, with clear interactions WITHIN Observation space and then clear interactions to the definitions at the bottom."
-        report_path = os.path.join(EXAMPLES_DIR, "pyelonephritis.report.jsonl")
-        report_svg = os.path.join(BASE, "diagrams/report-pyelonephritis.svg")
-        report_body = (f'<h1>{report_title}</h1><p class="meta">{esc(report_intro)} · '
-                       f'Discussed in <a href="../docs/next-gen-schema/08-worked-examples.html#4-one-report-two-planes">08 §4</a>.</p>'
-                       f'<div class="diagram">{open(report_svg, encoding="utf-8").read()}</div>'
-                       f'<h2>JSON Lines ground truth</h2><pre>{esc(open(report_path, encoding="utf-8").read())}</pre>')
-        self.page("examples/pyelonephritis-report.html", report_title, report_body, "../")
-        cards.append(f'<div class="card"><h3><a href="examples/pyelonephritis-report.html">{report_title}</a></h3><p>{esc(report_intro)}</p></div>')
-        self.search.append({"t": report_title, "u": "examples/pyelonephritis-report.html", "k": "example"})
-        dossiers = "".join(f'<div class="card"><h3>{self.link(nid, "")}</h3><p>object dossier · <a href="docs/next-gen-schema/diagrams/{svg}">diagram</a></p></div>' for nid, svg in DOSSIERS.items())
-        self.page("examples.html", "Examples", f'<h1>Worked examples</h1><h2>Mats, trees, and report planes</h2><div class="cards">{"".join(cards)}</div>'
-                  f'<h2>Object dossiers</h2><p class="meta">The earlier single-node examples, rendered from examples/*.json by render_neighborhood.py.</p><div class="cards">{dossiers}</div>', "")
+        for slug, r in self.reports.items():
+            subjects = " · ".join(self.link(s, "../") for s in sorted(r["subjects"]))
+            body = (f'<h1>{esc(r["title"])}</h1><p class="defn">{esc(r["text"])}</p><p class="meta">Patient Context above, Foundation Context below. '
+                    f'Subjects: {subjects} · discussed in <a href="../docs/next-gen-schema/08-worked-examples.html">08</a></p>'
+                    f'<div class="diagram">{self.linked_svg(open(r["svg"], encoding="utf-8").read(), "../")}</div>'
+                    f'<h2>JSON Lines ground truth</h2><pre>{esc(open(r["path"], encoding="utf-8").read())}</pre>')
+            self.page(f"examples/{slug}-report.html", r["title"], body, "../")
+            cards.append(f'<div class="card"><h3><a href="examples/{slug}-report.html">{esc(r["title"])}</a></h3><p>{esc(r["text"][:120])}</p></div>')
+            self.search.append({"t": r["title"], "u": f"examples/{slug}-report.html", "k": "example"})
+        self.page("examples.html", "Examples", f'<h1>Worked examples</h1><h2>Mats, trees, and reports</h2><div class="cards">{"".join(cards)}</div>', "")
 
     # ---- documents -------------------------------------------------------------------
     def render_md(self, src, dst, rel, title_fallback):
@@ -444,11 +438,11 @@ g.addEventListener('mouseleave',function(){draw(pinned)})});
                   f'<h2>Notes</h2><table>{"".join(row(n, p, "notes") for n, p in notes)}</table><p class="meta"><a href="bundle.html">Bundle index</a> · <a href="docs/next-gen-schema/graph/README.html">Graph format</a></p>', "")
 
     def home(self):
-        counts = " · ".join(f'<a href="types/{t}.html">{len(self.g.by_type(t))} {TYPE_LABEL[t].lower()}</a>' for t in TYPE_ORDER)
-        ex = "".join(f'<div class="card"><h3><a href="examples/{k}.html">{esc(self.g.nodes[v["hub"]]["name"])}: the {v["kind"]}</a></h3><p>{"one object, one hop out, cards in containers" if v["kind"] == "mat" else "the is-a outline of the family, click a card for its relationships"}</p></div>' for k, v in self.views.items())
+        counts = " · ".join(f'<a href="types/{t}.html">{len(self.nodes_of(t))} {TYPE_LABEL[t].lower()}</a>' for t in TYPE_ORDER)
+        ex = "".join(f'<div class="card"><h3><a href="examples/{k}.html">{esc(self.cards.name(v["hub"]))}: the {v["kind"]}</a></h3><p>{"one object, one hop out, cards in containers" if v["kind"] == "mat" else "the is-a outline of the family, click a card for its relationships"}</p></div>' for k, v in self.views.items())
         body = (f'<h1>Next-generation CDE vocabulary</h1><p class="defn">The working graph behind the RSNA/ACR common data element redesign: finding classes, diagnoses, data elements, anatomy, '
-                f'and the typed relationships between them, generated from the canonical form in <a href="docs/next-gen-schema/graph/README.html">docs/next-gen-schema/graph</a>. Every node is a page; every edge is a link.</p>'
-                f'<p class="meta">{counts} · {len(self.g.edges)} edges · <a href="graph.jsonl">graph.jsonl</a></p>'
+                f'and the typed relationships between them: the reviewer&#39;s definition graph plus our additions, merged as <a href="docs/next-gen-schema/graph/README.html">docs/next-gen-schema/graph</a> describes. Every node is a page, marked with the source it comes from; every edge is a link.</p>'
+                f'<p class="meta">{counts} · {len(foundation.edges(self.g))} edges · <a href="graph.jsonl">graph.jsonl</a></p>'
                 f'<h2>Worked examples</h2><div class="cards">{ex}</div>'
                 f'<h2>Start from</h2><div class="cards"><div class="card"><h3><a href="browse.html">Browse by node type</a></h3><p>Indexes of every node.</p></div>'
                 f'<div class="card"><h3><a href="relationships.html">Relationship types</a></h3><p>The edge catalog with every assertion listed.</p></div>'
@@ -460,15 +454,16 @@ g.addEventListener('mouseleave',function(){draw(pinned)})});
         os.makedirs(self.out)
         open(os.path.join(self.out, "site.css"), "w").write(CSS)
         open(os.path.join(self.out, ".nojekyll"), "w").write("")
-        open(os.path.join(self.out, "graph.jsonl"), "w", encoding="utf-8").write(canonical_text(self.g.objects()))
-        for n in self.g.nodes.values(): self.node_page(n)
-        for e in self.g.edges:
+        open(os.path.join(self.out, "graph.jsonl"), "w", encoding="utf-8").write("".join(dumps(o) + "\n" for o in foundation.nodes(self.g) + foundation.edges(self.g)))
+        for n in foundation.nodes(self.g): self.node_page(n)
+        for rid in self.anatomy_pages: self.node_page(self.cards.node(rid))
+        for e in foundation.edges(self.g):
             if e.get("id"): self.edge_page(e)
         for t in TYPE_ORDER: self.type_index(t)
         self.browse(); self.relationships(); self.examples(); self.documents(); self.home()
         open(os.path.join(self.out, "search.json"), "w", encoding="utf-8").write(json.dumps(self.search, ensure_ascii=False))
         open(os.path.join(self.out, "search.js"), "w").write(JS)
-        return len(self.g.nodes), len(self.search)
+        return len(foundation.nodes(self.g)) + len(self.anatomy_pages), len(self.search)
 
 
 if __name__ == "__main__":

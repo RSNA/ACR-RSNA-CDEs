@@ -1,10 +1,10 @@
 ---
 type: Worked Example
 title: Worked Examples, Acute Pyelonephritis, Pleural Effusion, and One Report
-description: Acute pyelonephritis and pleural effusion worked through as canonical graph files, plus one report drawn across observation and definition planes.
+description: Acute pyelonephritis and pleural effusion re-expressed on the reviewer's definition graph - what is hers, what our additions carry, what moved under the dispositions - with their mats and trees and three reports drawn as Patient Context over Foundation Context.
 tags: [next-gen-schema, examples, content, pyelonephritis, pleural-effusion, graph]
 status: draft
-generated: { by: ["human:talkasab", "claude-code/claude-fable-5.1", "codex/gpt-5"], at: 2026-09-09 }
+generated: { by: ["human:talkasab", "claude-code/claude-fable-5.1", "codex/gpt-5", "claude-code/claude-opus-5.5"], at: 2026-09-23 }
 sources:
   - id: record
     resource: /docs/next-gen-schema/10-decision-record-2026-09-02.md
@@ -30,13 +30,15 @@ sources:
 
 # Worked Examples, Acute Pyelonephritis, Pleural Effusion, and One Report
 
-**Status:** Draft. The two examples exist as graph files ([`graph/pyelonephritis.jsonl`](graph/pyelonephritis.jsonl), [`graph/pleural-effusion.jsonl`](graph/pleural-effusion.jsonl)), as the mats and trees under `diagrams/` generated from those files by the renderer of [09](./09-mat-and-tree.md), and as pages in the generated site ([`graph/README.md`](graph/README.md) has the build commands). This document is about *content*: what each example exercises, what writing it broke, and where its facts came from. The structural decisions that writing them forced are recorded in [10](./10-decision-record-2026-09-02.md), sorted by provenance, and applied in [01](./01-what-the-vocabulary-must-express.md), [03](./03-draft-structures.md), and [07](./07-relationship-family.md).
+**Status:** Draft, re-expressed on 23 September 2026 on the reviewer's foundation (S69). Most of both families is now hers: her definition graph already carries pleural effusion, its five effusion diagnoses and their causes, acute and chronic pyelonephritis and their manifestations, and the elements and measurements they bind. Our graph files ([`graph/pleural-effusion.jsonl`](graph/pleural-effusion.jsonl), [`graph/pyelonephritis.jsonl`](graph/pyelonephritis.jsonl)) now hold only what hers lacks. The mats and trees under `diagrams/` are generated from the merged graph by the renderer of [09](./09-mat-and-tree.md). This document is about *content*: what each example exercises, what moved, and where its facts came from. Structural decisions are in [10](./10-decision-record-2026-09-02.md) and applied in [03](./03-draft-structures.md) and [07](./07-relationship-family.md).
 
-**Read the provenance before trusting a number.** The owner chose the two examples and the effusion's cause list. Every typicality and specificity value, every `expected` hint, the subtype trees, the element choices, and the close-versus-exact code matches are Claude's clinical and terminological estimates, unreviewed (10 §C). The codes themselves were looked up, not invented.
+**Read the provenance before trusting a number.** The owner chose the two examples and the effusion's cause list (C1). Every typicality and specificity value we authored, the subtype trees, the element choices, and the close-versus-exact code matches are Claude's clinical and terminological estimates, unreviewed (10 §C); where her graph carries the same edge, hers is the one in use and ours was dropped. Her own clinical content is marked provisional in her build. The codes were looked up, not invented.
 
-## 1. The decisions these examples forced
+## 1. The decisions these examples forced, and what has since moved
 
-Recorded in [10](./10-decision-record-2026-09-02.md) with the owner's words: one taxonomy unrestricted by the finding or diagnosis label (S1, S2); no propagation of element, scope, context, or other outgoing edges over `SUBTYPE_OF` (S3; S13 rejected); confidence in the report plane for findings and diagnoses alike (S4); lesion, mass, and process as patterns applied at a location, not nodes, and not in the graph (S5 to S7); Grouping as a narrow node type (S8); and no required elements (S9).
+The first round is recorded in [10](./10-decision-record-2026-09-02.md) with the owner's words: one taxonomy unrestricted by the finding or diagnosis label (S1, S2); no propagation of anything over `SUBTYPE_OF` (S3; S13 rejected); confidence in the report plane (S4); lesion, mass, and process as patterns, not nodes (S5 to S7); Grouping as a narrow node type (S8); no required elements (S9).
+
+Two of those moved on 16 September, when the owner took the reviewer's rules. **Inheritance** (S55): a subtype carries its parent's elements, measurements, and edges, so the copies made on 9 September (C18) are gone and the mats show inherited items marked with their source (D36). **Diagnosis and finding** (S57): a diagnosis is never a subtype of a finding; a family term gets a finding node and a paired diagnosis node. Empyema is no longer under the pleural effusion finding; it is under the pleural effusion *diagnosis*, which manifests as the finding at obligate typicality. Nothing is copied onto subtypes. The Grouping node type and the other decisions stand.
 
 ## 2. Acute pyelonephritis
 
@@ -44,37 +46,28 @@ Recorded in [10](./10-decision-record-2026-09-02.md) with the owner's words: one
 
 ![The renal abnormality tree](diagrams/tree-renal-abnormality.svg)
 
-A diagnosis constituted by a constellation ([02 Q4 and Q5](./02-review-questions.md)). Twelve owned nodes and one grouping node, in [`graph/pyelonephritis.jsonl`](graph/pyelonephritis.jsonl).
+A diagnosis constituted by a constellation ([02 Q4 and Q5](./02-review-questions.md)).
 
-**The diagnosis tree.** `pyelonephritis` (RadLex RID3547, SNOMED CT 45816000) with `acute pyelonephritis` and `chronic pyelonephritis` as subtypes, `emphysematous pyelonephritis` under acute, `xanthogranulomatous pyelonephritis` under chronic. Acute and chronic are subtypes, not an acuity element, by the rule from the [25 August exchange](../../notes/review-exchange-2026-08-25-extract.md): when the distinction would change the relationships, use a subtype. It does. Acute manifests as a striated nephrogram; chronic manifests as cortical scarring.
+**Hers.** Acute pyelonephritis (`DX-000021`) and chronic pyelonephritis (`DX-000022`); acute manifests as striated nephrogram (frequent, highly suggestive), perinephric fat stranding (frequent, suggestive), and renal enlargement (frequent, suggestive); chronic as renal cortical scarring (very frequent, suggestive). Hydronephrosis, renal lesion, and renal enlargement with her renal length measurement are her findings too. Acute and chronic are separate classes rather than an acuity value, for the reason her build gives and the [25 August exchange](../../notes/review-exchange-2026-08-25-extract.md) gave before it: the distinction changes the relationships.
 
-**The findings**, all under the `renal abnormality` grouping node and scoped to the kidney (RID205) or the perirenal space (RID434):
+**Ours** ([`graph/pyelonephritis.jsonl`](graph/pyelonephritis.jsonl)):
 
-| Finding | Elements | Manifestation edge | typicality | specificity |
-|---|---|---|---|---|
-| striated nephrogram | presence, distribution | from acute | frequent | highly suggestive |
-| perinephric fat stranding | presence, severity | from acute | frequent | suggestive |
-| renal enlargement | presence; `INTERPRETED_FROM` the kidney length binding | from acute | frequent | (none) |
-| renal parenchymal gas | presence | from emphysematous | obligate | pathognomonic |
-| renal cortical scarring | presence, distribution | from chronic | very frequent | (none) |
-| hydronephrosis | presence, severity | `OCCURS_WITH` acute | | |
-| renal lesion | presence, size (mean diameter) | | | |
+| Addition | Why | Status |
+|---|---|---|
+| `pyelonephritis` `DX-900002` over her acute and chronic diagnoses | the parent a report names when it does not say which (C14); her build argues there is no unqualified parent, so this is a point to discuss | proposed (S57) |
+| `emphysematous pyelonephritis` under acute, `xanthogranulomatous pyelonephritis` under chronic | sub-diagnoses her build lacks | proposed (S57) |
+| `renal parenchymal gas`, which emphysematous manifests as (obligate, pathognomonic) | a finding her build lacks | carried over |
+| `renal lesion` diagnosis `DX-900009`, paired with her renal lesion finding, with `renal abscess` under it | the abscess was a diagnosis under a finding, which S57 rules out | proposed (S57) |
+| acute `MAY_CAUSE` renal abscess (occasional); acute `MAY_PROGRESS_TO` chronic | edges her build lacks | pending confirmation |
+| extent on striated nephrogram and cortical scarring, severity on perinephric stranding | our old distribution element is her extent; her build binds neither there | pending confirmation |
+| renal enlargement `INTERPRETED_FROM` her renal length | S62 retargets it from the old kidney length binding | pending confirmation |
+| the `renal abnormality` grouping and its tree; sex, age, and time course | the negation sweep (S8, S29); standard clinical metadata she defers (S31) | carried over |
 
-All three specificity values of [07 §3.2](./07-relationship-family.md) occur in one family, and two edges carry no specificity because the finding is nonspecific, which is the intended way to say so.
+**Dropped as duplicates of hers or as contrary to her rules:** our copies of the three acute manifestations and the chronic one, our hydronephrosis and renal lesion nodes, the `OCCURS_WITH` between acute pyelonephritis and hydronephrosis (her rule: co-occurrence relates two findings or two diagnoses, never one of each), modality and subspecialty on diagnoses (her edges run from findings), and the region edges (region is derived, S66).
 
-**The rest of the family.** `acute pyelonephritis MAY_CAUSE renal abscess`, typicality occasional, on the assumption that the causal pair takes typicality ([07 Q2](./07-relationship-family.md)). `renal abscess` is a Diagnosis and a `SUBTYPE_OF renal lesion`, the lesion pattern at the kidney (10 S6). `acute MAY_PROGRESS_TO chronic`, the identity-preserving case. Report pattern 1 of [02 Q4](./02-review-questions.md) stays legal: "pyelonephritis, left kidney" with no findings is a single Observation.
+**Where the families meet her rules awkwardly.** Groupings now pass their scope down (S55), so perinephric fat stranding, scoped to the perirenal space, also inherits the kidney scope of `renal abnormality`, and the pleural effusion diagnoses inherit the pleura scope of `pleural abnormality`. Both are consequences of putting the negation groupings in the inheriting taxonomy; they are listed for the owner and the reviewer rather than patched here.
 
-**Scope and context are explicit on each class.** `acute pyelonephritis` directly carries its kidney scope plus the modality, region, subspecialty, sex, age, time-course, and etiology edges its mat displays. Some values match `pyelonephritis`, but that agreement is expressed by separate assertions, not inheritance. The renderer never follows `SUBTYPE_OF` to supply a missing edge (10 S3; S13 rejected).
-
-**There are no required elements.** The `required` property that earlier drafts carried on `HAS_ELEMENT` edges was removed from the graph, the specs, and the renderers on 2026-09-02; presence is an ordinary attribute row.
-
-**Renal enlargement is the [03 §9](./03-draft-structures.md) pattern.** The `length` element (`RDE2_000092`) is bound to the unsided kidney by a `HAS_ELEMENT` edge that carries an id, `RDE2_000830`; `renal enlargement INTERPRETED_FROM RDE2_000830`. This resolves the binding-identity question in [06 §4](./06-next-steps.md): bindings that must be cited get `RDE2_` ids like relationships do. The text-anchored report sample is now the two-plane example in §4.
-
-**What it broke, and how it was fixed:**
-
-- `INTERPRETED_FROM` had domain Assessment in [07 §1](./07-relationship-family.md) but was already used from a FindingClass in [03 §9](./03-draft-structures.md). Its domain is widened to any class that interprets a measurement.
-- RadLex has no striated nephrogram (nearest: spotted nephrogram, RID35573) and nothing for perinephric fat stranding. Both are candidates for upstream proposal and are marked as such on the nodes.
-- The Hood list places `renal_abscess` under an untyped `renal_lesion`. Under 10 S8, renal lesion is positively reportable and stays a FindingClass; the abscess is a Diagnosis subtype of it, which the unrestricted taxonomy of 10 S1 allows.
+**What writing it broke, first time round:** RadLex has no striated nephrogram (nearest: spotted nephrogram, RID35573) and nothing for perinephric fat stranding; both were marked as candidates for upstream proposal. `INTERPRETED_FROM` had to widen from assessments to any class that interprets a measurement.
 
 ## 3. Pleural effusion
 
@@ -82,39 +75,43 @@ All three specificity values of [07 §3.2](./07-relationship-family.md) occur in
 
 ![The pleural abnormality tree](diagrams/tree-pleural-abnormality.svg)
 
-One finding node, its diagnosis subtypes, and the causes that point at it. In [`graph/pleural-effusion.jsonl`](graph/pleural-effusion.jsonl).
+**Hers.** The pleural effusion finding (`FC-000021`), scoped to the pleural space with presence, interval change, amount, internal complexity, volume, and attenuation in Hounsfield units; five effusion diagnoses (empyema, hemothorax, chylothorax, parapneumonic effusion, malignant pleural effusion), each manifesting as the finding at obligate typicality; parapneumonic effusion progressing to empyema; and causes: heart failure, pneumonia, pulmonary edema, pulmonary embolism, nephrotic syndrome, and lung cancer causing the effusion, malignant neoplastic disease causing malignant pleural effusion. Our element choices for the effusion (size as amount, fluid attenuation, internal complexity) are hers in substance and were dropped.
 
-**The class carries what can be seen.** `pleural effusion` (RadLex RID34539, SNOMED CT 60046008; synonyms pleural fluid, hydrothorax) is scoped to the pleural space, RadLex RID1363, which AnatomicLocations.org does not yet carry ([04](./04-anatomy-gaps.md)). Its elements: presence (required), change from prior, size (qualitative) as the amount, fluid attenuation as a measured quantity in Hounsfield units with the region-of-interest method in the definition, and internal complexity as a multi-select (septations, loculation, gas, dependent debris, fluid-fluid level). Simple versus complex is an interpretation of the last two, not a value.
+**Ours** ([`graph/pleural-effusion.jsonl`](graph/pleural-effusion.jsonl)):
 
-**Six diagnosis subtypes** under the finding, each passing the "X without Y" test of 10 S2: parapneumonic effusion, empyema, hemothorax, chylothorax, hepatic hydrothorax, malignant pleural effusion. Parapneumonic effusion `MAY_PROGRESS_TO` empyema. Empyema manifests as the split pleura sign (frequent, highly suggestive) and as pleural thickening (very frequent, suggestive). Malignant effusion manifests as nodular pleural thickening (frequent, highly suggestive). The Hood list has hemothorax, chylothorax, and empyema as siblings of pleural effusion under an untyped parent; under 10 S1 they move down one level.
+| Addition | Why | Status |
+|---|---|---|
+| `pleural effusion` diagnosis `DX-900001`, paired with her finding, with her five effusion diagnoses and our `hepatic hydrothorax` under it | the paired node of S57; the sixth sub-diagnosis her build lacks | proposed (S57) |
+| cirrhosis `MAY_CAUSE` hepatic hydrothorax; pancreatitis `MAY_CAUSE` the effusion | causes her build lacks | pending confirmation |
+| the effusion diagnosis `MAY_CAUSE` atelectasis (frequent) and mediastinal shift (occasional) | the old finding-to-finding causation, moved onto the paired diagnosis because her causal edge runs from diagnoses; compressive atelectasis is her atelectasis, whose mechanism element carries "compressive" | pending confirmation |
+| pleural thickening, nodular pleural thickening, split pleura sign; empyema and malignant effusion manifesting as them; the effusion occurring with pleural thickening | findings her build lacks | pending confirmation |
+| the `pleural abnormality` grouping and its tree; sex, age, and time course on the finding and the diagnosis | the negation sweep; standard clinical metadata | carried over |
 
-**Causes are edges, not properties.** Seven clinical diagnoses (heart failure, nephrotic syndrome, pulmonary embolism, pneumonia, pancreatitis, cirrhosis, malignant neoplastic disease) each `MAY_CAUSE` the effusion or one of its subtypes. This is what RadLex's own `May_Cause` and the Gamuts ontology do ([07 §6](./07-relationship-family.md)). The causes are Diagnosis nodes with a name, a definition, and mappings, and no elements, so that the edges have targets; that is the working answer to the question of whether non-imaging diagnoses belong in the graph, taken so the example could be written and open to reversal.
+**Dropped:** our `expected` hints on the causal edges (heart failure bilateral, pancreatitis left, and so on). Her causal edge carries typicality only, S15 left the property's future open, and the hints were unreviewed (C5); they remain in the history. The idiopathic etiology on the effusion was dropped too: under inheritance it would have reached every effusion diagnosis.
 
-**What the causal edges carry.** Typicality, from the HPO bins. And a second, proposed property, `expected`: hints about the effusion's own values given the cause. Heart failure effusions are bilateral and right-dominant with simple fluid; hepatic hydrothorax is right-sided; pancreatitis effusions are left-sided; malignant effusions are large and recur after drainage. These narrow the derived differential more than typicality does, and they are what radiologists actually use. Structurally they are the conditionality question of the [25 August exchange](../../notes/review-exchange-2026-08-25-extract.md) appearing on relationships instead of elements: a value on one node conditioned on an edge to another. The property is keyed to the target's element names or to location; it is deliberately loose in this draft.
+**Causes are edges, not properties**, as before: what RadLex's own `May_Cause` and the Gamuts ontology do ([07 §6](./07-relationship-family.md)). Specificity is omitted on every causal edge; an effusion points nowhere in particular.
 
-**Specificity is omitted on every causal edge.** An effusion points nowhere in particular; leaving the property off is how the model says so ([07 §3.2](./07-relationship-family.md)). Idiopathic is not an edge either: at class level it is `HAS_ETIOLOGY idiopathic`, at report level it is the absence of any expressed cause edge. Transudate versus exudate, which is how clinicians partition the causes, is not visible on imaging and belongs to the cause diagnoses, not to the effusion.
+## 4. Three reports, two planes
 
-**The report sample** ([`examples/pleural-effusion.report.jsonl`](examples/pleural-effusion.report.jsonl)) has bilateral effusions as two Observations on the sided pleural spaces, compressive atelectasis caused by the larger one, heart failure asserted from the history with possible confidence, and empyema explicitly absent on the right.
+Each picture puts the report's text and Observations above (the Patient Context) and the definitions they point into below (the Foundation Context), the owner's terms of S68, drawn by `tools/render_report.py` from its JSON Lines fixture. These are the first entries of the book of report patterns (D34, S70), which the owner and Claude are writing as a separate document; that book, not this one, is where the patterns are discussed. Every content value here is hypothetical (C16).
 
-## 4. One report, two planes
+![Pyelonephritis: one report drawn as Patient Context over Foundation Context](diagrams/report-pyelonephritis.svg)
 
-![One report sentence drawn across observation and definition planes](diagrams/report-pyelonephritis.svg)
+**Pyelonephritis** ([fixture](examples/pyelonephritis.report.jsonl)). The report reads: "Left kidney demonstrated striated nephrogram, mild hydronephrosis, and perinephric stranding, consistent with pyelonephritis. No associated abscess. Non-obstructing stone measuring 4 mm in the upper pole of the right kidney, unchanged. Right kidney is otherwise unremarkable." Three left findings support the pyelonephritis diagnosis. Renal abscess is absent on the left. A renal calculus is present at the superior pole of the right kidney, with a 4 mm measurement and unchanged interval status. Right hydronephrosis is absent and associated with the stone. The absent right-kidney `renal abnormality` has an `EXCEPT` relation to the stone, so the negation covers other renal abnormalities there (C20, S82). Hydronephrosis is reported at each kidney because neither anatomy source has a sided renal pelvis; the renderer marks that location as coarser than scope.
 
-The two sentences produce six Observations in reading order: a present striated nephrogram; present mild hydronephrosis; present perinephric stranding; present pyelonephritis with the report's phrase “consistent with” retained as confidence; an absent renal abscess; and an absent renal abnormality from “Right kidney is unremarkable.” Each card points to what it is, where it is, and the data elements that carry its values. Every content value in this exercise is hypothetical.
+![Pleural effusion in the setting of pneumonia](diagrams/report-pleural-effusion.svg)
 
-The vocabulary scopes pyelonephritis, hydronephrosis, renal abscess, and renal abnormality to `kidney` (RID205). The left-sided report Observations point to `left kidney` (RID29663), and the unremarkable Observation points to `right kidney` (RID29662); each sided kidney's explicit `SUBTYPE_OF kidney` edge satisfies the unsided scope. Perinephric stranding works the same way: its Observation is in `left perirenal space` (RID32987), which is a subtype of `perirenal space` (RID434), where the class is scoped. Only anatomy touched by report locations, scope targets, and the is-a paths between them appears.
+**Pleural effusion** ([fixture](examples/pleural-effusion.report.jsonl)). "Moderate left pleural effusion, in the setting of pneumonia": her amount element, the left pleural space as the overlay's compound sided id (S53), and pneumonia as context, with her pneumonia `MAY_CAUSE` edge in the Foundation Context.
 
-The sixth Observation gives the negative-only `renal abnormality` Grouping node a concrete report-plane role. Its presence value is `absent` at the right kidney, so “unremarkable” is a real Observation rather than an omitted positive finding, and the closed-world negation sweep of [03](./03-draft-structures.md) has an assertion to hang on.
+![A part-solid nodule with its solid component](diagrams/report-part-solid-nodule.svg)
 
-The two relationship systems do different work. In definition space the committee states once that `acute pyelonephritis MAY_MANIFEST_AS striated nephrogram`: a standing potential between classes. In observation space “consistent with” is the radiologist putting these particular findings together as this particular diagnosis, represented provisionally by three `SUPPORTS` edges. The absent abscess is connected to the diagnosis Observation by `ASSOCIATED_WITH`; the absence is its presence value, not a negated edge. None of the report edges points to a vocabulary relationship. Their correspondence is visible in the parallel structures.
-
-The JSON Lines ground truth is [`examples/pyelonephritis.report.jsonl`](examples/pyelonephritis.report.jsonl); `tools/render_report.py` validates it and generates the picture.
+**The part-solid nodule** ([fixture](examples/part-solid-nodule.report.jsonl)). The earlier part-solid nodule work of this bundle is superseded by this report and by the book of report patterns: two Observations joined by a report-level component relation, each size recorded at the single-dimension family top because the report does not state a method (S61), and the component edge carrying the proposed minimum count (S58).
 
 ## 5. What the two examples share
 
-- **Both need the Grouping node type** (10 S8): `renal abnormality` and `pleural abnormality`, each a negative-only parent of findings and diagnoses alike.
-- **Both cross the finding-diagnosis line in the taxonomy** (10 S1): renal abscess under renal lesion, six diagnoses under pleural effusion.
-- **Both leave context metadata as placeholders.** Etiology and modality edges point at `Scheme-slug` concept nodes, pending the resource of [06 §1](./06-next-steps.md).
+- **Both need the Grouping node type** (10 S8): `renal abnormality` and `pleural abnormality`, each a negative-only parent of findings and diagnoses alike, and each still ours.
+- **Both needed paired finding and diagnosis nodes** (S57): pleural effusion and renal lesion, and a pyelonephritis parent over her two diagnoses.
+- **Both leave most content to her graph.** What we add is sub-diagnoses, causes, and findings she lacks, the groupings, and standard clinical metadata.
 - **Both surfaced RadLex gaps** that the upstream-proposal workflow should carry: striated nephrogram, perinephric fat stranding, chylothorax, and a pleural space node in AnatomicLocations.org.
 - **Neither has an assessment.** No standardized scheme scores either family, which is the ordinary case and worth having on record.
 

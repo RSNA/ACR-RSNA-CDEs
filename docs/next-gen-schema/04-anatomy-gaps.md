@@ -55,6 +55,8 @@ The running list of specific "we need this node" changes, kept as the owner aske
 |---|---|---|
 | `lung parenchyma`, contained by and part of `lung` | consolidation, ground-glass opacity (the reviewer's classes) | 2026-09-08, reviewer |
 | `perirenal space` with left and right forms | the pyelonephritis example | 2026-09-14 |
+| Add the kidney poles to the overlay and native part-of relations to sided kidneys. Interim bridges:<br>RID33424 superior right pole → RID29662 right kidney<br>RID33425 superior left pole → RID29663 left kidney<br>RID33426 inferior right pole → RID29662 right kidney<br>RID33427 inferior left pole → RID29663 left kidney<br>Native RadLex has the pole concepts but not these relations. | the right-kidney calculus in the pyelonephritis report | 2026-09-23 |
+| A sided renal pelvis, absent from both the overlay and native RadLex | left and right hydronephrosis reported at the kidney | 2026-09-23 |
 | `pericardial space` | pericardial effusion, a likely early example | 2026-07-28 |
 | `subarachnoid space` | subarachnoid hemorrhage | 2026-07-28 |
 | Real RadLex ids for the compound sided variants | every sided Observation; S12 | 2026-09-13 |

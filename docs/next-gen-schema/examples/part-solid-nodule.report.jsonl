@@ -1,0 +1,4 @@
+{"report":"rep-nodule","text":"There is a 14 mm part-solid nodule in the right upper lobe with a 6 mm solid component."}
+{"observation":"obs-nodule","subject":"FC-000007","location":"RID1303","values":{"DE-000001":"present","DE-000002":"part-solid"},"measurements":{"MS-900001":{"value":14,"unit":"mm"}},"quote":"14 mm part-solid nodule in the right upper lobe","span":[11,58],"proposal":"proposed to the reviewer: measurement family top"}
+{"observation":"obs-component","subject":"FC-000009","values":{"DE-000001":"present"},"measurements":{"MS-900001":{"value":6,"unit":"mm"}},"quote":"6 mm solid component","span":[66,86],"proposal":"proposed to the reviewer: measurement family top"}
+{"relation":"HAS_COMPONENT","from":"obs-nodule","to":"obs-component","quote":"with a","proposal":"proposed to the reviewer: minimum component count"}

@@ -1,0 +1,10 @@
+{
+  "kind": "figure",
+  "report": "examples/pyelonephritis.report.jsonl",
+  "title": "Remainder negation: the right kidney",
+  "observations": [
+    "obs-stone",
+    "obs-right-hydronephrosis",
+    "obs-right"
+  ]
+}

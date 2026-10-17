@@ -4,7 +4,7 @@ title: What the Vocabulary Must Express
 description: What the finding vocabulary has to be able to express — what a FindingClass is, anatomic scope guidance, the breadth of what is reported on, measurement versus interpretation, and what entity_type is recording.
 tags: [next-gen-schema, cde, ontology, analysis]
 status: draft
-generated: { by: ["human:talkasab", "claude-code/claude-fable-5", "codex/gpt-5", "codex/gpt-6"], at: 2026-09-15 }
+generated: { by: ["human:talkasab", "claude-code/claude-fable-5", "codex/gpt-5", "codex/gpt-6", "claude-code/claude-opus-5.5"], at: 2026-09-23 }
 sources:
   - id: structural-decisions
     resource: /docs/plans/2026-09-14-structural-decision-agenda.md
@@ -105,6 +105,8 @@ A vocabulary in which location means "a pointer to an anatomic structure" cannot
 Scope guidance does two jobs: it **suggests** — offering an author or a tool the locations that make sense for this kind of finding — and at the strong end it **constrains**, making some pairings detectable as errors. Enforcement is a grammar concern ([00 §1.1](./00-current-understanding.md)); what the vocabulary owes is guidance a downstream check *can* act on — a resolvable value, a declared kind, and a declared strength.
 
 **Scope combinations (owner S48):** a plain list of scope targets matches any one by default (OR). Explicit must-match-multiple-conditions combinations are also supported (AND), such as a structure-type condition together with a location condition. Named anatomy concepts remain valid targets. Exact syntax and traversal rules are separate questions; this defines required meaning, not an implemented expression language.
+
+**Since 23 September 2026 (S53):** the scope check walks the anatomic locations overlay's relations, unsided, part of, and contained by, with native RadLex is-a as a fallback, from the observed location up to a scope target (`tools/anatomy_overlay.py`); a refinement rule on the class can satisfy scope instead.
 
 Two of the three kinds resolve today by plain traversal. Run against AnatomicLocations.org on 2026-07-28:
 

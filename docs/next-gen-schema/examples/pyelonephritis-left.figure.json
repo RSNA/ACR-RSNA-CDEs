@@ -1,0 +1,12 @@
+{
+  "kind": "figure",
+  "report": "examples/pyelonephritis.report.jsonl",
+  "title": "Pyelonephritis: the left kidney",
+  "observations": [
+    "obs-nephrogram",
+    "obs-hydronephrosis",
+    "obs-stranding",
+    "obs-diagnosis",
+    "obs-abscess"
+  ]
+}
