@@ -15,7 +15,7 @@ sources:
 
 # RadLex Baseline: Synonyms and External References
 
-**Verified directly against `RadLex.owl` from [RSNA/RadLex](https://github.com/RSNA/RadLex) (4.3, the authoritative source per [00 §2.4](./00-current-understanding.md)), 2026-08-20.** All counts are from the file, not from documentation.
+**Verified directly against `RadLex.owl` from [RSNA/RadLex](https://github.com/RSNA/RadLex), release 4.3, 2026-08-20.** All counts are from that file, not from documentation. RadLex 4.4, the current release ([00 §2.4](./00-current-understanding.md)), took in the anatomic locations classes (RID51000 to RID51966) through a ROBOT template that writes their synonyms as `oboInOwl:hasExactSynonym` and their external codes through `RID:ExternalRefID`; the counts below have not been redone for 4.4. Whatever their property, RadLex synonyms are not evidence that two terms name one thing (S109).
 
 ## 1. Synonyms: custom properties, but with a type hierarchy
 

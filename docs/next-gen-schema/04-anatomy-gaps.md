@@ -1,73 +1,60 @@
 ---
 type: Gap Log
-title: Anatomic Locations Gaps and Node Requests
-description: Specific gaps found in the anatomic locations data during analysis for the CDE schema redesign, and the running list of specific node requests to carry to the RadLex anatomy track, recorded so the main documents do not go stale as they close.
+title: Anatomy Gaps and RadLex Change Requests
+description: The anatomy the CDE work needs and RadLex lacks, each with its status against RadLex 4.4 and the change request it becomes, plus the gaps of the anatomic locations overlay; recorded so the main documents do not go stale as they close.
 tags: [next-gen-schema, anatomy, radlex, gaps, node-requests]
 status: draft
-generated: { by: ["human:talkasab", "claude-code/claude-fable-5.1", "codex/gpt-6"], at: 2026-09-15 }
+generated: { by: ["human:talkasab", "claude-code/claude-fable-5.1", "codex/gpt-6", "claude-code/claude-opus-5.5"], at: 2026-11-30 }
 sources:
-  - id: scope-discussion
-    resource: /docs/plans/2026-09-14-structural-decision-agenda.md
-    title: Tissue-type and structure-type scope families to develop, 15 September 2026, S50
   - id: data
     resource: "https://raw.githubusercontent.com/openimagingdata/findingmodel/854d1f55d3ed039c455fe8eaa9a2a2983dcefc32/notebooks/data/anatomic_locations_noembed.json"
     title: The anatomic locations data behind the published anatomic-locations package, pinned to the commit of 2026-03-02; checked 2026-09-13 and 2026-09-14
     author: "human:talkasab"
-  - id: earlier
-    resource: "https://raw.githubusercontent.com/talkasab/anatomiclocations.org/main/data/body_parts.json"
-    title: AnatomicLocations.org body_parts.json, release 1.0.0-rc.1, the earlier file analyzed 2026-07-28 and 2026-08-19
-    author: "human:talkasab"
+  - id: radlex
+    resource: "https://github.com/RSNA/RadLex"
+    title: RadLex 4.4, on main at 852cee4; checked 2026-11-30
+  - id: requests
+    resource: /docs/plans/2026-11-30-radlex-change-requests.md
+    title: The plan that turns these entries into RadLex pull requests
   - id: axis
     resource: /docs/next-gen-schema/11-anatomy-axis.md
     title: The current-state summary of the anatomy axis
 ---
 
-# Anatomic Locations Gaps and Node Requests
+# Anatomy Gaps and RadLex Change Requests
 
-Gaps found in the anatomic locations data while checking whether the anatomy substrate can express what the CDE vocabulary needs ([11](./11-anatomy-axis.md)). The data is an overlay on RadLex and the basis of the RadLex anatomy axis going forward (decision record S37), so entries here are expected to close upstream; the date each was checked is recorded. The earlier entries were checked against AnatomicLocations.org `body_parts.json` 1.0.0-rc.1; from 2026-09-13 the reference is the pinned anatomic locations file of the `anatomic-locations` package (2,926 nodes).
+Anatomy is RadLex. The CDE project defines no anatomic structures or relations of its own: what the vocabulary needs and RadLex lacks is filed as a RadLex change request, never a local node or a CDE-side connection (decision record S111, S120, S121). The requests are written as ROBOT templates for pull requests to the RadLex repository, which the owner opens, under [the RadLex change-request plan](../plans/2026-11-30-radlex-change-requests.md). The status below is against RadLex 4.4 (on `main` at 852cee4), which took in the anatomic locations classes (RID51000 to RID51966), checked 2026-11-30 unless noted. A RadLex synonym is never taken as evidence that two terms name one structure (S109).
 
-## Gaps
+## Against RadLex 4.4
 
-| Gap | Checked | Status |
+| Need | RadLex 4.4 | Request |
 |---|---|---|
-| No is-a / type relation over locations | 2026-09-13 | **Open; the major shortcoming.** A first layer can be derived from RadLex 4.3's own is-a hierarchy, which covers all 1,910 plain-id nodes (to-do item 11) |
-| Structure-type nodes absent: `tendon`, `muscle`, `artery`, `ligament`, `lymph node`, and the rest | 2026-09-13 | Open. RadLex has the concepts (artery RID478, vein RID1008, tendon RID6067, muscle organ RID13196, bone organ RID13197, joint RID6122, nerve RID13189, lymph node RID13296, ligament organ RID6071, cartilage organ RID28456, anatomical space RID13217); the package defines a structure-type field but the data leaves it empty |
-| `pleural space` absent | 2026-09-13 | **Closed**: present as RID1363 with sided forms `RID1363_RID5824` and `RID1363_RID5825` |
-| `pericardial space` / `pericardial sac` absent (only `pericardium`) | 2026-09-14 | Open; RadLex has `pericardial cavity` (RID1408), used provisionally by the lung staging demonstration (2026-10-15) |
-| `bronchus` absent; only `main bronchus` (RID34918) and its sided forms | 2026-10-15 | Open; raised by the lung staging demonstration (endobronchial lesion). RadLex has RID1249 |
-| `bone` absent (RadLex `bone organ`, RID13197, a structure type) | 2026-10-15 | Open; part of the structure-type gap above; needed for bone lesion and bone metastasis |
-| `upper abdomen` absent (RadLex RID29990) | 2026-10-15 | Open; raised by the lung staging demonstration ("the visualized upper abdomen") |
-| `subarachnoid space` absent | 2026-09-14 | Open |
-| `lung parenchyma` absent | 2026-09-14 | Open; raised by the reviewer on 8 September. RadLex has only the generic `parenchyma` (RID5978) |
-| `perirenal space` (RID434) and its sided forms (RID32986, RID32987) absent | 2026-09-14 | Open; the pyelonephritis example takes them from RadLex directly |
-| Compound ids for sided variants RadLex lacks (1,016 nodes, such as `RID1363_RID5825`) | 2026-09-14 | Expected to close when the RadLex track mints real ids (S37) |
-| External-code coverage is uneven | 2026-09-14 | Open. SNOMED CT on 1,782 of 2,926; 608 nodes carry no codes at all |
-| Lung segments absent (for example `anterior segment of upper lobe of right lung`, RadLex RID1308) | 2026-10-15 | Open; raised by the lung staging demonstration. RadLex has the segments; the anatomic locations data stops at the lobes |
-| `lung` is contained by `pleural space` | 2026-09-14 | Noted; anatomically odd, and any check that walks containment from a lung location will pass through it |
+| Lung parenchyma, part of the lung | `RID35739` lung parenchyma exists, is-a parenchyma, part of nothing | Add `Part_Of` `RID1301` lung. Tissue-type scope itself is deferred (S110) |
+| Pulmonary hilum, part of the lung | `RID34566` exists, is-a hilum, part of nothing | Add `Part_Of` the lung; the right whole to confirm |
+| The aorta as an artery | `RID480` aorta is-a systemic arterial trunk, not under `RID478` artery | To work out: whether an arterial trunk falls under artery (S111) |
+| Vertebral body, part of the vertebra (S127) | `RID7743` is-a zone of vertebra, `Part_Of` `RID7741` spine | Change to part of the vertebra |
+| Bone marrow, part of bone (S127) | `RID38594` is-a zone of bone organ, part of nothing | Add `Part_Of` `RID13197` bone organ |
+| The kidney poles, part of the sided kidneys | `RID33424` and `RID33425` (superior, right and left) are upper pole of kidney; `RID33426` and `RID33427` (inferior) are lower pole of kidney; none is part of a sided kidney | Add `Part_Of` `RID29662` right kidney and `RID29663` left kidney. The pyelonephritis report's scope walk uses these four links as interim bridges (`RID33424` → `RID29662`, `RID33425` → `RID29663`, `RID33426` → `RID29662`, `RID33427` → `RID29663`); under S111 a stand-in of this kind becomes a change request |
+| A sided renal pelvis | `RID51496` left and `RID51497` right renal pelvis exist, is-a renal pelvis, part of nothing | The classes exist; add `Part_Of` the sided kidneys |
+| A sided pleural space | `RID1363` pleural space exists, part of pleura; no sided pleural space (there is `RID51012` left pleura). The overlay has compound ids `RID1363_RID5824` and `RID1363_RID5825` | Candidate: left and right pleural space |
+| The chest lymph nodes and mediastinal spaces the [lung staging demonstration](14-lung-staging-demonstration.md) marks new | Several exist: aortopulmonary window `RID1444`, superior mediastinum `RID28742`, pulmonary ligament and its sides `RID33197` to `RID33199`, chest wall `RID2468`, parasternal lymph node `RID1518`, right axillary lymph node `RID51442`, upper paratracheal lymph node and its sides `RID1465`, `RID1467`, `RID1469` | Check one by one; request only what is missing (S120) |
+| The anatomy zones of partly imaged regions, such as the abdomen seen on chest CT (S108, S122) | — | A finite list, to be drawn up; each zone a request |
+| Pericardial space | `RID1408` pericardial cavity, part of pericardium; `RID50780` space of pericardial cavity | None; the classes exist |
+| Subarachnoid space | `RID7119` | None |
+| Perirenal space and its sides | `RID434`, `RID32986` right, `RID32987` left | None |
+| Upper abdomen | `RID29990`, a regional part of the abdomen proper | None as a class; whether it is the zone for "the visualized upper abdomen" is S108 |
+| Bronchus | `RID1249`, part of the tracheobronchial tree | None |
+| Lung segments | Present, each part of its lobe (`RID1308` anterior segment of upper lobe of right lung, part of `RID1303`) | None |
+| Structure types for scope ("applies to tendons", "any bone") | RadLex's own is-a reaches the structure types: artery `RID478`, vein `RID1008`, tendon `RID6067`, muscle organ `RID13196`, bone organ `RID13197`, joint `RID6122`, nerve `RID13189`, lymph node `RID13296`, ligament organ `RID6071`, cartilage organ `RID28456`, anatomical space `RID13217` | None in general; gaps are found case by case, such as the vertebral body and the bone marrow above (S127) |
 
-## Scope-family work identified 15 September (S50)
+## The anatomic locations overlay
 
-Develop tissue-type scope (pulmonary parenchyma, hepatic parenchyma, subcutaneous fat) alongside structure-type scope (solid organs, vessels with artery/vein subtypes, muscles, tendons, ligaments). The structural gap is an agreed way to connect these specifiers to the anatomic location hierarchy; see [11 §5](11-anatomy-axis.md#5-anatomy-scope-specifiers-two-families-s50).
+The anatomic locations data behind the `anatomic-locations` package (2,926 nodes, pinned to the commit of 2026-03-02) is the reviewer's configured anatomy source, an overlay on RadLex (S37, S53). Where it still matters:
 
-This is a discussion requirement, not a new data audit. Coverage of the newly named candidates has not been checked in this pass: do not label hepatic parenchyma, subcutaneous fat, or every candidate structure type as absent. Add specific node requests when the gap is established; keep the existing checked requests below intact. The assistant's proposed connection alternatives remain exploratory.
-
-## Node requests
-
-The running list of specific "we need this node" changes, kept as the owner asked on 13 September, to be carried to the RadLex anatomy track regardless of the wider discussion. Add to it as examples are built.
-
-| Request | Needed by | Raised |
-|---|---|---|
-| `lung parenchyma`, contained by and part of `lung` | consolidation, ground-glass opacity (the reviewer's classes) | 2026-09-08, reviewer |
-| `perirenal space` with left and right forms | the pyelonephritis example | 2026-09-14 |
-| Add the kidney poles to the overlay and native part-of relations to sided kidneys. Interim bridges:<br>RID33424 superior right pole → RID29662 right kidney<br>RID33425 superior left pole → RID29663 left kidney<br>RID33426 inferior right pole → RID29662 right kidney<br>RID33427 inferior left pole → RID29663 left kidney<br>Native RadLex has the pole concepts but not these relations. | the right-kidney calculus in the pyelonephritis report | 2026-09-23 |
-| A sided renal pelvis, absent from both the overlay and native RadLex | left and right hydronephrosis reported at the kidney | 2026-09-23 |
-| `pericardial space` | pericardial effusion, a likely early example | 2026-07-28 |
-| `subarachnoid space` | subarachnoid hemorrhage | 2026-07-28 |
-| Real RadLex ids for the compound sided variants | every sided Observation; S12 | 2026-09-13 |
-| An is-a relation and structure-type nodes | scope of the form "applies to tendons", "muscle, not otherwise specified" | 2026-08-19, restated 2026-09-13 as the top priority |
-
-## Notes
-
-**Structure types.** The node schema is `_id`, `description`, `region`, `containedByRef`, `partOfRef`, `hasPartsRefs`, `containsRefs`, `leftRef`, `rightRef`, `unsidedRef`, `codes`, `snomedId`, `synonyms`, `definition`, `sexSpecific`: no type relation. Specific structures are organised by where they sit, not what they are. Until an is-a relation lands, scope guidance of the form "applies to tendons" ([01 §2](./01-what-the-vocabulary-must-express.md)) cannot be stated against the data; the derived overlay of to-do item 11 is the interim.
-
-**Potential spaces.** `pleural space` is now first-class with sided forms; `peritoneal cavity` and `retroperitoneum` are present; pericardial and subarachnoid spaces are not.
+| Gap | Status |
+|---|---|
+| Compound ids for the sided variants RadLex lacks (1,016 nodes, such as `RID1363_RID5825`) | Used as they are until RadLex has real ids, then back-patched (S53) |
+| No is-a or type relation over locations; the package's structure-type field is empty | RadLex's native is-a is used instead (above) |
+| Uneven external codes: SNOMED CT on 1,782 of 2,926 nodes; 608 with no codes | Open |
+| `lung` is contained by `pleural space` | Anatomically odd; any check that walks containment from a lung location passes through it |
+| Lung segments, the kidney poles, and the perirenal spaces are absent | RadLex has them (above), and the scope check falls back to native RadLex |

@@ -20,7 +20,7 @@ sources:
 
 # The Mat and the Tree
 
-**Status:** Draft, implemented; revised 23 September 2026 for the cleanup onto the reviewer's foundation (S69): the pictures now read her definition graph plus our additions, show inheritance (D36), and draw mats on element, measurement, and anatomy hubs (S74). This is the current state of how the vocabulary is drawn. It is a *display* specification: it says nothing about what the vocabulary is (that is [03](./03-draft-structures.md) and [07](./07-relationship-family.md)) or about the facts in any example (that is [08](./08-worked-examples.md)). Every rule cites its decision in [10](./10-decision-record-2026-09-02.md), where the owner's decisions are marked apart from Claude's proposals and defaults.
+**Status:** Draft, implemented. The pictures read her definition graph plus our additions (S69), show inheritance (D36), and draw mats on element, measurement, and anatomy hubs (S74). This is how the vocabulary is drawn. It is a *display* specification: it says nothing about what the vocabulary is (that is [03](./03-draft-structures.md) and [07](./07-relationship-family.md)) or about the facts in any example (that is [08](./08-worked-examples.md)). Every rule cites its decision in [10](./10-decision-record-2026-09-02.md), where the owner's decisions are marked apart from Claude's proposals and defaults.
 
 ## 1. Two pictures
 
@@ -73,8 +73,8 @@ Every card of every kind has the same zones in the same places, like the printed
 ╚══════════╧═════════╧══════════════╧═════════╧═════════╧═════════╧═════════╝
 ```
 
-1. **Title line.** Name at left; kind and own id at right (D10). Below the name, a badge for each value constraint the class carries, directly or by inheritance: `attenuation = part-solid (defining)` for a defining constraint, `(fixed)` for a necessary one (S56). A node of ours carries its status at the right, `ours · proposed to reviewer` (S73).
-2. **Anatomy line.** The effective scope: each `SCOPED_TO` target as its RID with its term, its strength, and its kind, with "from <parent>" when inherited (D36, reversing the display side of S13 and C18 under S55). A refinement rule is one line under the scope naming its taxonomy root and whether the root is included. An anatomic location carries one id, the RID (S12).
+1. **Title line.** Name at left; kind and own id at right (D10). Below the name, a badge for each value constraint the class carries, directly or by inheritance: `attenuation = part-solid (defining)` for a defining constraint, `(fixed)` for a necessary one (S56). The pictures use the element names in her graph, so the lung element reads attenuation; the owner's name for it is pulmonary lesion composition (S88, S98), to be put to her. A node of ours carries its status at the right, `ours · proposed to reviewer` (S73).
+2. **Anatomy line.** The effective scope: each `SCOPED_TO` target as its RID with its term, its strength, and its kind, with "from <parent>" when inherited (D36, S55). A refinement rule is one line under the scope naming its taxonomy root and whether the root is included. An anatomic location carries one id, the RID (S12).
 3. **Text.** Definition, then synonyms, then any criterion or note.
 4. **Elements and measurements.** Two tables from the effective definition. An element row: name, id, single- or multi-select (declared on the element, S63), and the values, the first few and an ellipsis (D14). A narrowed binding lists only the permitted subset, marked "narrowed" with its strength when present (S64); a modality restriction reads "on CT only". An element fixed by a constraint is not offered as a choice; its badge is in the title. A measurement row: name, id, quantity kind, units, and the method or "not otherwise specified"; a family top bound with a recommended specific measurement shows the recommendation beneath in gray (S61). Inherited rows carry "from <parent>" under the name. Presence is an ordinary row (S9).
 5. **Containers.** §2.4.
@@ -87,7 +87,7 @@ A container is one relationship read from the context object's side. Order, fixe
 
 1. a kind of · 2. kinds of · 3. has component · 4. component of · 5. manifests as · 6. may represent · 7. may be caused by · 8. may cause · 9. progresses to · 10. progresses from · 11. occurs with · 12. assessed by · 13. assesses
 
-Has component and component of are two containers, not a pair of inverses (S58): a class shows "has component" when a `HAS_COMPONENT` edge leaves it and "component of" when a `COMPONENT_OF` edge leaves it, so a complex renal cyst's mat does not claim it has a mural nodule. Progresses to and from apply to findings too (S67). Containers show the hub's own edges; inheritance is shown in the frame (§2.3). The containers "may have component", "may be component of", and "may be related to" were retired with their edges on 23 September.
+Has component and component of are two containers, not a pair of inverses (S58): a class shows "has component" when a `HAS_COMPONENT` edge leaves it and "component of" when a `COMPONENT_OF` edge leaves it, so a complex renal cyst's mat does not claim it has a mural nodule. Progresses to and from apply to findings too (S67). Containers show the hub's own edges; inheritance is shown in the frame (§2.3).
 
 "Located in" is not a container; it is the anatomy line.
 
@@ -102,7 +102,7 @@ An edge that carries typicality or specificity draws as an **edge box**: a dotte
 
 ### 2.5 No wires
 
-Containment and containers replace edges. The mat has no wires and no arrowheads (D8). The arrow problem of the earlier renderer (D3) is therefore not solved but removed.
+Containment and containers replace edges. The mat has no wires and no arrowheads (D8), so arrowheads out of line with their wires (D3) cannot arise.
 
 ### 2.6 Hover
 
@@ -114,7 +114,7 @@ Codes appear everywhere a node appears, taken from the node's `bindings`, and a 
 
 ## 4. Inheritance is shown, and marked
 
-**Reversed on 23 September 2026 (D36, applying S55).** Under the reviewer's rule, which the owner took on 16 September, a subtype carries every element, measurement, and edge its parent declares. The mat therefore draws the effective definition that the loader computes: inherited scope, elements, measurements, and context appear on the subtype's mat, each with a "from <parent>" marker, and nothing is copied onto the subtype's own edges (the renderer's tests assert both). The rule this replaced, from 9 September: the renderer read `SCOPED_TO` and each context edge only from the object drawn, a missing edge rendered as unset, and a subtype needing its parent's scope had it asserted again (S3; S13 rejected; the copies were C18, now removed from the graph).
+A subtype carries every element, measurement, and edge its parent declares (S55). The mat therefore draws the effective definition that the loader computes: inherited scope, elements, measurements, and context appear on the subtype's mat, each with a "from <parent>" marker, and nothing is copied onto the subtype's own edges (D36; the renderer's tests assert both).
 
 **Mats on other hubs** (S74). `render_cards.py mat <id>` works for any node:
 
@@ -135,7 +135,7 @@ On the site, the tree page adds a click layer (D22): clicking a card draws a dot
 
 ## 7. The report picture
 
-The report picture places the report text at the top, its Observations and their relations beneath it in the upper band, titled **PATIENT CONTEXT**, and the definitions they point into in the lower band, **FOUNDATION CONTEXT** (S68, D35). Each Observation points to its subject class, its location, its element values, and its measurements. The Foundation Context shows the subject classes with their family edges, and an anatomy walk from each observed location up to a scope target through the anatomic locations overlay's relations (unsided, part of, contained by, and native is-a), with the satisfying path drawn heavier; when a refinement rule satisfied the scope instead, the rule is a note under the target (S53, D27 to D33). `tools/render_report.py` validates the text anchors and every vocabulary pointer against the effective definition before it draws the deterministic SVG from the JSON Lines fixture. Its line shapes are in its docstring; the fixtures are in `examples/*.report.jsonl` ([08 §4](./08-worked-examples.md)). A report may also be drawn in parts: a figure view, `examples/<slug>.figure.json`, names a report and the Observations to draw; the whole text stays at the top with only the drawn spans colored, the Foundation Context shows only what those Observations reach, and validation still runs on the whole report. The drawing itself follows the picture grammar approved on 3 September (header bands, tinted name-and-value rows, curved labeled arrows, compact mini-cards, anatomy and elements side by side); the rework of 24 September restored it after a rewrite had lost it (S83). Validator findings never appear on the cards.
+The report picture places the report text at the top, its Observations and their relations beneath it in the upper band, titled **PATIENT CONTEXT**, and the definitions they point into in the lower band, **FOUNDATION CONTEXT** (S68, D35). Each Observation points to its subject class, its location, its element values, and its measurements. The Foundation Context shows the subject classes with their family edges, and an anatomy walk from each observed location up to a scope target through the anatomic locations overlay's relations (unsided, part of, contained by, and native is-a), with the satisfying path drawn heavier; when a refinement rule satisfied the scope instead, the rule is a note under the target (S53, D27 to D33). `tools/render_report.py` validates the text anchors and every vocabulary pointer against the effective definition before it draws the deterministic SVG from the JSON Lines fixture. Its line shapes are in its docstring; the fixtures are in `examples/*.report.jsonl` ([08 §4](./08-worked-examples.md)). A report may also be drawn in parts: a figure view, `examples/<slug>.figure.json`, names a report and the Observations to draw; the whole text stays at the top with only the drawn spans colored, the Foundation Context shows only what those Observations reach, and validation still runs on the whole report. The drawing follows the picture grammar the owner approved (header bands, tinted name-and-value rows, curved labeled arrows, compact mini-cards, anatomy and elements side by side; S83). Validator findings never appear on the cards. The fixtures and the renderer still use the older Observation shape, with values and measurements in two tables and a hedge as a phrase on the whole Observation ([15 §8](./15-the-observation.md)).
 
 ## 8. Tooling
 
@@ -147,8 +147,3 @@ The report picture places the report text at the top, its Observations and their
 | View files | `examples/*.mat.json`, `examples/*.tree.json`: `{"kind", "hub"}` |
 | Committed pictures | `diagrams/mat-*.svg`, `diagrams/tree-*.svg`, byte-checked by `docs/check_bundle.py` |
 | Site | `tools/build_site.py` renders a page for every node, saying which source it comes from, with a mat on every class, element, measurement, and anatomy page; a tree page with the click layer for every tree view; and a page for every report fixture with a committed picture |
-| Object dossiers | retired 23 September 2026 with their six specs ([archive](archive/2026-09-23-interim-specs/index.md), S74); mats on element, measurement, and anatomy hubs replace them |
-
-## 9. What this replaced
-
-The column-and-curve constellation renderer of 1 to 2 September 2026 ([archive](archive/2026-09-02-constellation-diagrams.md)), and the two rounds of alternatives that led here ([explorations](explorations/2026-09-02-diagram-alternatives/index.md)).

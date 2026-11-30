@@ -1,7 +1,7 @@
 ---
 type: Review Record
 title: Design Questions Raised in Review
-description: Five structural design questions raised in an April–May 2026 review of the OIFM material, with the answers given and each question's open/resolved status.
+description: Five structural design questions raised in an April–May 2026 review of the OIFM material, with the answers given and where each question stands now.
 tags: [next-gen-schema, cde, review]
 status: stable
 generated: { by: ["human:talkasab", "claude-code/claude-fable-5"], at: 2026-07-29 }
@@ -29,13 +29,13 @@ sources:
 
 # Design Questions Raised in Review
 
-**Status:** Record of an exchange; most questions still open
+**Status:** Record of an exchange; where each question stands now is given under it
 **Date of exchange:** 30 April – 5 May 2026
 **Participants:** an external reviewer and Tarik Alkasab (author)
 
 **Provenance.** Distilled from a private email thread. The original correspondence has been removed rather than committed, since it contains personal contact details and was not written for publication. Everything substantive is preserved below; what was dropped is addressing, pleasantries, and scheduling. Direct quotations are marked and are verbatim.
 
-**Why this matters.** These are the sharpest questions the redesign has received. They came from someone reading the OIFM material cold and asking what *structurally* follows from it — and several remain unanswered. The reviewer's framing of the disagreement is worth keeping in view:
+**Why this matters.** These are the sharpest questions the redesign has received. They came from someone reading the OIFM material cold and asking what *structurally* follows from it. The reviewer's framing of the disagreement is worth keeping in view:
 
 > "I can see a lot of conceptual alignment on where we want to arrive... Where I think we may diverge is in the structure to get there."
 
@@ -63,7 +63,7 @@ The observation behind it: the documents describe what each `entity_type` value 
 
 > "We haven't (yet) found a material difference between the different entity types in terms of how they're specified/defined. It's almost analogous to the 'semantic type' concept in SNOMED, which doesn't affect the concepts themselves or how you can use them as labels, but could be used as useful context in downstream apps."
 
-**Status: open at the time; since settled.** The answer given was "label, not constraint" — later analysis showed it half-right: some values carry structural obligations and some are pure labels, and the allowed values are now fixed at seven with `grouping` and `recommendation` dropped ([01 §5](./01-what-the-vocabulary-must-express.md)). The values and what each obliges a class to carry are in [01 §5](./01-what-the-vocabulary-must-express.md); the reasoning question it left behind is [00 Issue C](./00-current-understanding.md).
+**Where it stands.** Settled. The values that make a structural difference became node types of their own, Diagnosis, Grouping, Measurement, and AssessmentScheme, and no node type carries obligations (S4); the rest are kinds of FindingClass ([01 §5](./01-what-the-vocabulary-must-express.md)). The reasoning question it left behind is [00 Issue C](./00-current-understanding.md).
 
 ---
 
@@ -76,7 +76,7 @@ The observation behind it: the documents describe what each `entity_type` value 
 - Simple case: width–height–depth, which "in fact, could be a sub-component finding for many findings."
 - Complex case: a set of specific angular measurements in the assessment of scoliosis that are always grouped together.
 
-**Status: settled since.** The committee decided the multi-component representation (a quantity type with components, not a grouping finding; [00 §8 Decided](./00-current-understanding.md)). The record of the exchange: [Deck slide 13](../../notes/proposed-schema-changes-deck-extract.md) models width × height × depth as a *quantity type with three components* rather than as a grouping finding — two representations of the same thing. Subsequent work also separated measurement from interpretation and identified *method* as a third component; see [01 §4](./01-what-the-vocabulary-must-express.md).
+**Where it stands.** Settled. A multi-component measurement is a quantity type with components, as [deck slide 13](../../notes/proposed-schema-changes-deck-extract.md) models width × height × depth, not a grouping finding ([00 §8 Decided](./00-current-understanding.md)). Measurement is a definition type of its own (S39), and measurement, method, and interpretation are kept apart ([01 §4](./01-what-the-vocabulary-must-express.md)).
 
 ---
 
@@ -92,7 +92,7 @@ The proposed mechanism, quoted because the inference structure matters:
 
 > "Then you could create an 'is-a' relationship between 'upper abdominal abnormality' and (among many, many others) 'hypodense liver lesion' (probably with a 'liver lesion' intervening sub-group). Then, if you had some specific application that was assessing a report for 'hypodense liver lesions' could do a sweep for its ancestors being 'negative' and pull that relevant fact."
 
-**Status: open, and load-bearing.** This is the single motivating use case for inference in the whole design. It requires `is-a` to be genuine transitive subsumption, which is in tension with the SIIM minutes' statement that subtypes inherit nothing — see [00, Issue A](./00-current-understanding.md). It also carries a closed-world assumption: the sweep is only sound if the hierarchy beneath the class is complete *and* the radiologist actually assessed all of it. See [01 §1](./01-what-the-vocabulary-must-express.md). *Update, 2026-09-10: the tension is narrower than stated. The owner ruled that `SUBTYPE_OF` propagates nothing (no element, anatomic scope, or standard clinical metadata edge is inherited), while the classification itself may still be used to test what applies where. Whether the negation sweep is sound remains open.*
+**Where it stands.** Grouping is a narrow node type of its own, for the negative-only nodes (S8). "The visualized upper abdomen is otherwise unremarkable" is the abdominal abnormality grouping, absent, at the upper abdomen (S100), and a grouping stated absent denies everything beneath it in the taxonomy: the findings it covers are its subtypes (S123, S124). Subtypes inherit from their parents (S55). Still open, and load-bearing: the closed-world assumption — the sweep is only sound if the hierarchy beneath the grouping is complete *and* the radiologist actually assessed all of it ([00 Issue A](./00-current-understanding.md)).
 
 ---
 
@@ -119,7 +119,7 @@ A further observation, which later turned out to be significant:
 - *Also* an **"associated with" relationship** between the COVID-19 classification and those potentially associated findings.
 - At the observation layer, multiple observation objects — the classification, an opacity if present, a pleural effusion if present — with those becoming components of the classification observation while remaining first-class observation objects in their own right.
 
-**Status: partially resolved.** The contextual finding/diagnosis shift is explained once a FindingClass is understood as a term rather than a thing: one term, used in two roles by two Observations ([01 §1](./01-what-the-vocabulary-must-express.md)). The structural question — attributes, sub-findings, or related objects — is still open, and note that the answer proposes *both* an attribute and a relationship for the same information, which is the kind of redundancy the decoupling work is meant to remove.
+**Where it stands.** Finding and diagnosis are separate node types; a family term used both ways gets a finding node and a paired diagnosis node, and a diagnosis is never a subtype of a finding (S57). The three reporting patterns are all represented in the result graph ([15](15-the-observation.md)): a diagnosis asserted directly is a diagnosis Observation; findings attributed to a diagnosis are finding Observations that support a diagnosis Observation (S21, S25); and a differential is an assertion of its own that points at the finding and lists the candidate diagnoses, each its own Observation, in the report's order (S138, S139). A score such as the COVID-19 classification is an AssessmentScheme whose axes are ordinary DataElements (S40, S41).
 
 ---
 
@@ -129,9 +129,7 @@ A further observation, which later turned out to be significant:
 
 > "If a diagnosis is defined entirely by a constellation of findings and has no direct attributes of its own, what separates it from a grouping structurally?"
 
-**Status: unanswered in the exchange; since addressed.** The later resolution: neither is an `entity_type` at all — a grouping is a structural role visible in the `is-a` relationships, and a multi-finding diagnosis is a `diagnosis` whose definition lives in its relationships to finding classes ([01 §5](./01-what-the-vocabulary-must-express.md)). The original record: It is arguably the sharpest question in the thread: it asks whether two `entity_type` values are structurally distinguishable at all, which is Q1 restated as a concrete test case.
-
-A possible line of attack from later work: if `entity_type` is really two questions — what is reported on, and what kind of statement it is — then diagnosis and grouping differ on the second, not the first ([01 §5](./01-what-the-vocabulary-must-express.md)). The smoke test's upper-abdominal-abnormality case exercises it.
+**Where it stands.** They differ in type. A grouping is a Grouping node, negative-only, there to be stated absent (S8, S29); a multi-finding diagnosis is a Diagnosis whose definition lives in its `MAY_MANIFEST_AS` edges to finding classes ([07](./07-relationship-family.md)). The question was arguably the sharpest in the thread: it asked whether two `entity_type` values were structurally distinguishable at all, which is Q1 restated as a concrete test case.
 
 ---
 
@@ -139,4 +137,4 @@ A possible line of attack from later work: if `entity_type` is really two questi
 
 The reviewer proposed stopping the written exchange and moving to a live compare-and-contrast, on the grounds that the examples had clarified how terminology needs to stay flexible enough to reflect real reporting patterns, and had surfaced structural questions better worked through together.
 
-**Open items carried forward:** Q1, Q2, Q3, and Q5 in full; Q4 in part. The reviewer's own notes on the diagnosis modelling gap were offered but not yet shared at the close of the thread.
+**Open from it now:** the closed-world assumption of Q3 ([00 Issue A](./00-current-understanding.md)).

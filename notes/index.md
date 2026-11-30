@@ -33,6 +33,7 @@ Material from the working sessions that followed the analysis bundle being pushe
 # Research and Discussion
 
 * [Ontology Background Research and Follow-up Questions](ontology-background-research-2026-09-04.md) - Primary-source background and proposed worked examples for target identity, assertion context, negation, formal semantics, terminology mappings, and diagnostic reasoning in the next-generation CDE vocabulary.
+* [Longitudinal Linking - Ideas](longitudinal-linking-ideas.md) - A place to collect ideas for connecting the referents of assertions across a patient's reports over time, kept apart from representing the assertions of a single report (decision record S102). Not a plan.
 
 # OIFM Reference Copies
 

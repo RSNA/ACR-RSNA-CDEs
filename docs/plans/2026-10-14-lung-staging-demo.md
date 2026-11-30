@@ -35,8 +35,8 @@ The current RadElement content is a historical curiosity and is ignored for this
   - [x] Bundle index entry, log entry, and the decision record rows S84 to S99 pointed at the bundle document.
   - [x] A self-contained HTML version, `docs/next-gen-schema/lung-staging-demonstration.html`, generated from the bundle document by `tools/render_doc_html.py` so it can be regenerated: no external assets, no local paths, no links to unpublished files, readable pseudo-code with the marks set off, responsive and printable.
   - [x] Checks: bundle checker, the denylist sweep, no names, desktop and phone rendering. Done 2026-10-16: checker 0 errors; denylist 0 matches; no private paths, addresses, or external assets; no horizontal page overflow at 1440 px or 390 px, light and dark. One file, 92 KB.
-  - [ ] Upload the one HTML file to `t3://oidm-public/cde-next-gen/2026-10-16-lung-staging-demonstration.html`; the owner runs the upload command. Verify anonymous retrieval and the hash, and record the URL here.
-  - [ ] Suggest a commit message; the owner approves any commit.
+  - [x] Upload the one HTML file to `t3://oidm-public/cde-next-gen/2026-10-16-lung-staging-demonstration.html`; the owner runs the upload command. Verify anonymous retrieval and the hash, and record the URL here. Verified 2026-10-29: https://oidm-public.t3.storage.dev/cde-next-gen/2026-10-16-lung-staging-demonstration.html returns HTTP 200 anonymously, 92,453 bytes, and matches the file as committed in a1b42a0 (sha256 60b00292…). It predates the 23 October reading of "the visualized upper abdomen" (S100); the working copy's regenerated page differs and is not yet uploaded.
+  - [x] Suggest a commit message; the owner approves any commit. Committed as a1b42a0.
 
 ## Ground rules
 

@@ -43,10 +43,10 @@ sources:
 ---
 # What the Vocabulary Must Express
 
-**Integration status (S49):** the modeling directions below express our working positions for discussion within the reviewer's alpha foundation, not a jointly settled model. Historical requirements retain their original context; see the [live agenda](../plans/2026-09-14-structural-decision-agenda.md) for proposal status.
+**Integration status (S49):** the modeling directions below are the owner's working positions within the reviewer's foundation, not a jointly settled model. The decisions, with the owner's words, are in the [decision record](10-decision-record-2026-09-02.md).
 
 **Status:** Working document — reasoning in progress
-**Date:** 2026-08-19
+**Date:** first written 2026-08-19; brought to the current position 2026-11-30
 **Companion to:** [00-current-understanding.md](./00-current-understanding.md)
 
 **Purpose:** Work out what the vocabulary has to be able to express, upstream of any technology decision. Nothing here depends on choosing a database, a schema language, or an ontology framework.
@@ -61,15 +61,15 @@ That settles something that otherwise looks paradoxical. `presence: absent` is a
 
 Three consequences for the vocabulary:
 
-- **Finding versus diagnosis is not a property of the term.** [02 Q4](./02-review-questions.md) records that "sometimes a fracture is used as a finding, and sometimes as a diagnosis." That is one term used in two roles by two Observations. Whatever `entity_type` is recording (§5), it is not a fact about the bodily state.
-- **The vocabulary never makes claims about patients.** A FindingClass says what *could* be said; it is never true or false of anyone. Claims live in Observations, which belong to the grammar ([00 §1.1](./00-current-understanding.md)).
-- **Inference runs over the term hierarchy.** "Upper abdomen unremarkable" propagating down to more specific findings ([02 Q3](./02-review-questions.md)) is a claim about what `is-a` between *terms* licenses — vocabulary business, and [00, Issue A](./00-current-understanding.md).
+- **Finding and diagnosis are separate nodes.** [02 Q4](./02-review-questions.md) records that "sometimes a fracture is used as a finding, and sometimes as a diagnosis." Where one family term names both something seen and something concluded, the definitions carry a finding node and a paired diagnosis node joined by `MAY_MANIFEST_AS`, and a diagnosis is never a subtype of a finding (S57). An Observation points at whichever the radiologist meant.
+- **The vocabulary never makes claims about patients.** A FindingClass says what *could* be said; it is never true or false of anyone. Claims live in Observations, in the result graph, never in the vocabulary ([00 §1.3](./00-current-understanding.md), [15](15-the-observation.md)).
+- **Inference runs over the term hierarchy.** "Upper abdomen unremarkable" denying every more specific finding beneath the grouping ([02 Q3](./02-review-questions.md); S100, S123, S124) is a claim about what `is-a` between *terms* licenses — vocabulary business, and [00, Issue A](./00-current-understanding.md).
 
 ---
 
 ## 2. Anatomic scope guidance
 
-**Scope families to develop (S50, 15 September):** tissue types (pulmonary parenchyma, hepatic parenchyma, subcutaneous fat) and structure types (solid organs, vessels with artery/vein subtypes, muscles, tendons, ligaments). Their connections to the anatomic location hierarchy remain open; [11 §5](11-anatomy-axis.md#5-anatomy-scope-specifiers-two-families-s50) distinguishes the owner's direction from exploratory connection ideas. This does not select separate graph node types. The existing Observation uses a sided location; that behavior is not a new structural question (S51).
+**Scope families** (S50, S110, S127). Scope may name a structure type (solid organs, vessels with artery and vein subtypes, muscles, tendons, ligaments, bone); a finding scoped to a structure type admits any instance of it and any part of one, so a bone lesion may be in the cortex or the marrow (S127). Tissue-type scope (lung parenchyma, hepatic parenchyma, subcutaneous fat) is deferred (S110). A finding may have more than one scope, all of which hold (S99). Their connections to the anatomy hierarchy are in [11 §5](11-anatomy-axis.md#5-anatomy-scope-specifiers-two-families-s50). An Observation uses a sided location (S51).
 
 The vocabulary owes each FindingClass a statement of which anatomic locations are congruent with it ([00 §1.4](./00-current-understanding.md)). The [initial proposal](../../notes/schema-recommendations-part2.md) says what that statement ranges over: "as broad as a body region (e.g., the abdomen), a **structure type** (e.g., arteries), or as specific as a named body structure (e.g., anterior cruciate ligament)."
 
@@ -106,7 +106,7 @@ Scope guidance does two jobs: it **suggests** — offering an author or a tool t
 
 **Scope combinations (owner S48):** a plain list of scope targets matches any one by default (OR). Explicit must-match-multiple-conditions combinations are also supported (AND), such as a structure-type condition together with a location condition. Named anatomy concepts remain valid targets. Exact syntax and traversal rules are separate questions; this defines required meaning, not an implemented expression language.
 
-**Since 23 September 2026 (S53):** the scope check walks the anatomic locations overlay's relations, unsided, part of, and contained by, with native RadLex is-a as a fallback, from the observed location up to a scope target (`tools/anatomy_overlay.py`); a refinement rule on the class can satisfy scope instead.
+**How scope is checked** (S53): the check walks the anatomic locations overlay's relations, unsided, part of, and contained by, with native RadLex is-a as a fallback, from the observed location up to a scope target (`tools/anatomy_overlay.py`); a refinement rule on the class can satisfy scope instead.
 
 Two of the three kinds resolve today by plain traversal. Run against AnatomicLocations.org on 2026-07-28:
 
@@ -115,7 +115,7 @@ lung  →  thorax  →  whole body
 toe   →  ankle   →  lower extremity  →  whole body
 ```
 
-The paths diverge immediately, so `lung` guidance rejects a toe location with a tree walk. The resource carries two distinct hierarchies — physical containment and functional part-of — so any such walk must declare which it means ([00 §2.6](./00-current-understanding.md)). The third kind, structure type, resolves once the is-a relation being added upstream lands.
+The paths diverge immediately, so `lung` guidance rejects a toe location with a tree walk. The resource carries two distinct hierarchies — physical containment and functional part-of — so any such walk must declare which it means ([00 §2.6](./00-current-understanding.md)). The third kind, structure type, resolves by RadLex's is-a over structures (S127).
 
 ### 2.3 Guidance strength varies
 
@@ -133,9 +133,9 @@ So guidance records its strength — required / expected / unconstrained — sin
 
 ### 2.4 Class-level scope versus value-level location
 
-For "pulmonary nodule," the scope guidance and the class's *identity* are arguably the same fact stated twice: it is called pulmonary because it is in the lung. That reopens the "subtypes vs. generic findings with location attributes" discussion in the [SIIM minutes](../../notes/siim-meeting-extract.md) and the too-broad/too-narrow tension in the OIFM guidance ("mass where? lung mass, mediastinal mass, renal mass are findings"). Since the grammar always carries location as its own pointer, the presumption should lean toward the general class — `nodule` scoped to lung — with `pulmonary nodule` as a distinct FindingClass only when it is a genuinely different kind of thing rather than the same thing somewhere else.
+For "pulmonary nodule," the scope and the class's *identity* are the same fact stated twice: it is called pulmonary because it is in the lung. The owner's position settles which way the classes go: only a few generalities are clinically meaningful (lesion, mass, process, anatomic variant, post-operative finding, and a small number like them), and those are patterns applied at a location, not classes. "Hepatic lesion" and "pulmonary nodule" are classes; "lesion" and "nodule" alone are not (S5, S6). The patterns are an authoring guide and possibly a lint check, never written into the graph (S7).
 
-**This is the highest-frequency modelling decision in the corpus.** Not yet resolved; the smoke test's thyroid-nodule case exists to exercise it.
+**This is the highest-frequency modelling decision in the corpus.** The smoke test's thyroid-nodule case exists to exercise it.
 
 ---
 
@@ -150,7 +150,7 @@ So the vocabulary must supply terms for at least:
 | Kind of thing reported on | Example |
 |---|---|
 | an abnormality | pulmonary nodule |
-| a **normal structure** | common bile duct caliber — via bindings on the location, not a FindingClass (§3.1) |
+| a **normal structure** | common bile duct caliber — a measurement scoped to the structure, not a FindingClass (§3.1) |
 | a physiologic quantity | peak systolic velocity at the renal artery ostium |
 | a device | pacemaker lead position |
 | the image itself | motion artifact |
@@ -158,21 +158,17 @@ So the vocabulary must supply terms for at least:
 
 The last row is unsettled.
 
-### 3.1 Normal structures: direct descriptor bindings — accepted S43
+### 3.1 Normal structures: descriptors scoped to the anatomy
 
-**Owner decision S43:** AnatomicLocation can bind directly to DataElements and Measurements. Describing normal anatomy does not require a FindingClass: categorical descriptors bind as DataElements and quantitative descriptors as Measurements (S39). The exact Measurement binding name is not decided. The existing report-consumption proposal points an Observation at the location as its subject and records the descriptor values; S43 settles the definition bindings, not the report grammar. Earlier examples in [03 §9](./03-draft-structures.md) predate the Measurement type split.
+Describing normal anatomy does not require a FindingClass (S43). In the reviewer's form, a descriptor of a normal structure is a Measurement or DataElement `SCOPED_TO` the anatomy node, and no edge is written on the anatomy node itself (S62). In the definitions the structure takes descriptors as a finding class does, and in a report the Observation's subject is the structure itself (S106). The worked form is [03 §9](./03-draft-structures.md).
 
 What this buys:
 
-- A structure and its descriptor retain separate identities: a kidney can bind to a length Measurement, without a separate FindingClass for renal length. Its observation can identify the particular sided location.
-- **Bindings can apply through an anatomy subtype without being copied.** Bind `length` to the unsided `kidney`; an observation on a left or right kidney satisfies that binding because the sided structure is a kidney. Likewise, a future binding on the structure type `artery` can apply when the observation's subject is an artery ([04](./04-anatomy-gaps.md)). `SUBTYPE_OF` does not create `HAS_ELEMENT` edges on those more specific nodes.
-- The abnormality stays a FindingClass: `bile duct dilation` is a `diagnosis`, `INTERPRETED_FROM` the caliber binding — the measurement/interpretation split of §4 made concrete.
+- A structure and its descriptor keep separate identities: a kidney's length is a Measurement scoped to the kidney, with no FindingClass for renal length. Its Observation names the particular sided location.
+- **A descriptor applies through the anatomy hierarchy without being copied.** Scope `length` to the unsided `kidney`; an Observation of a left or right kidney satisfies that scope because the sided structure is a kidney (S20, S53). A descriptor scoped to the structure type `artery` applies to any artery.
+- The abnormality stays a definition of its own: `bile duct dilation` is a diagnosis, `INTERPRETED_FROM` the caliber measurement — the measurement/interpretation split of §4 made concrete.
 
-What it requires, to be taken to the committee and to IHE:
-
-- ~~The grammar's Observation subject must be a FindingClass or an AnatomicLocation.~~ **Already so**: IDR encodes observations on anatomic entities with no morphology and a property code — its own examples include "pancreatic duct diameter is 2 mm" ([`notes/ihe-idr-extract.md` §2](../../notes/ihe-idr-extract.md)). No grammar change needed.
-- We attach `HAS_ELEMENT` edges to nodes we do not own. That is already true of `SCOPED_TO`; the bindings are ours, the nodes are RadLex's, and their lifecycle propagates.
-- **Updated by S39/S43:** Measurement is a separate definition type for quantitative descriptors, and AnatomicLocation can bind to it directly. Binding names and delivery mappings remain open; the ability to make the binding is settled.
+It needs no grammar change: IDR encodes observations on anatomic entities with no morphology and a property code — its own examples include "pancreatic duct diameter is 2 mm" ([`notes/ihe-idr-extract.md` §2](../../notes/ihe-idr-extract.md)).
 
 **Normal variants are not affected**: a cervical rib or azygos fissure remains a FindingClass with `entity_type: normal_variant` (§5). The location treatment is for the *descriptors of normal anatomy*, not for variant anatomy.
 
@@ -192,8 +188,8 @@ For a corpus intended to support longitudinal analytics across decades, this is 
 
 ### 4.2 Corollaries
 
-- **Confidence belongs to interpretation.** The committee notes propose confidence values (definite / probable / possible). One does not *possibly* measure 350 cm/s; one possibly concludes stenosis.
-- **Measurements must stand alone.** §3 establishes that measurements frequently carry no interpretation at all. So the measurement assertion has to be independently well-formed — which argues for interpretation being a *separate linked assertion* rather than a field on the measurement.
+- **Certainty belongs to the report's assertions, not to the definitions** (S4, S104). It is a near-certain or possible flag on whichever part of an Observation the report qualifies (S136). Most often that is an interpretation: one does not *possibly* measure 350 cm/s; one possibly concludes stenosis.
+- **Measurements must stand alone.** §3 establishes that measurements frequently carry no interpretation at all. So the measurement assertion has to be independently well-formed — so an interpretation is a *separate linked assertion* rather than a field on the measurement (S135).
 - **This principle is already written down, in a narrower form.** The OIFM guidance separates a pulmonary nodule model from a Lung-RADS model "because different radiologists might describe the same nodule but assign different risk categories." Finding-vs-assessment is one instance of observation-vs-interpretation.
 
 ### 4.3 Measurement method is optional and unspecified by default
@@ -206,37 +202,30 @@ A measurement reference entry separates three things:
 
 **Owner decision S39 (14 September):** Measurement is a distinct definition type from DataElement. Method is optional; by default it is not specified. A valid measurement does not require a named technique, and an absent method must not be filled with an assumed default.
 
-Where a method is specified, preserve it separately from the measured quantity and its interpretation. Whether particular method differences require distinct measurement identities remains a separate structural question. This supersedes the earlier blanket claim that method is constitutive and must belong in every definition.
+Where a method is specified, it is preserved separately from the measured quantity and its interpretation. Measurements form families: each has a top node that states no method, and more specific measurements below it fix one (the mean of two axes by the Fleischner convention, the longest axis); a report value that does not state its method is recorded at the top (S60, S61). Mean diameter is a diameter, under diameter in its family (S119).
 
 ---
 
-## 5. `entity_type`: allowed values
+## 5. `entity_type`: what became of it
 
-`entity_type` has resisted definition — its values are not mutually exclusive, and [02 Q1 and Q5](./02-review-questions.md) ask what structural consequences it has and how two of its values differ at all. The resolution: keep the values radiologists recognize, drop the two that are not kinds of finding, and make explicit what each value obliges a FindingClass to carry.
+`entity_type` resisted definition — its values are not mutually exclusive, and [02 Q1 and Q5](./02-review-questions.md) ask what structural consequences it has and how two of its values differ at all. Most of its values are now node types of their own, and no node type carries obligations (S4):
 
-| Value | Meaning | A class of this type must carry |
-|---|---|---|
-| `finding` | what you SEE — requires further characterization to reach a diagnosis | value sets for its DataElements |
-| `diagnosis` | what you CONCLUDE — a nameable pathologic entity | ~~confidence; the criteria applied~~ — struck 2026-09-02: confidence belongs to the report-plane assertion, for findings just as much as diagnoses ([10 S4](./10-decision-record-2026-09-02.md)); Diagnosis is now its own node type rather than an `entity_type` value ([exchange §1](../../notes/review-exchange-2026-08-25-extract.md)) |
-| `measurement` | superseded by the separate Measurement definition type (S39), rather than a finding classification limited to composite indices | quantitative descriptor; method optional and unspecified by default (§4.3) |
-| `assessment` | a standardized score or category applied to findings | the scale, and what it is computed from |
-| `normal_variant` | present and unusual, typically not pathological | — |
-| `device` | a device, its position or integrity | — |
-| `technique_issue` | a property of the study itself | — |
+| OIFM value | Now |
+|---|---|
+| `finding` | FindingClass: what you SEE |
+| `diagnosis` | Diagnosis, a node type of its own: what you CONCLUDE, a nameable pathologic entity; never a subtype of a finding (S57) |
+| `measurement` | Measurement, a definition type of its own (S39); method optional (§4.3) |
+| `assessment` | AssessmentScheme, with ordinary DataElements as its axes (S40, S41) |
+| `grouping` | Grouping, a node type kept narrow: the negative-only nodes such as `renal abnormality`, which parent findings and diagnoses alike and exist so that they can be stated absent (S8, S29) |
+| `recommendation` | out of scope for now; the owner's hypothesis is that a recommendation is a result-graph object (S87) |
+| `normal_variant`, `device`, `technique_issue` | kinds of FindingClass; whether anything marks them is open |
 
-The finding/diagnosis definitions are OIFM's, unchanged: a finding is what you see; a diagnosis is what you can name from the imaging appearance. The same real-world entity can appear under both — "sometimes a fracture is used as a finding, and sometimes as a diagnosis" ([02 Q4](./02-review-questions.md)) — because `entity_type` classifies the *term as used*, not the bodily state (§1).
-
-**Dropped from the OIFM enum:**
-
-- `recommendation` — a suggested follow-up is not a finding. It has no subject in the patient, and under the IHE grammar it is a different element of the report, not an Observation pointing at a FindingClass.
-- `grouping` — (superseded 2026-09-02: a narrow `Grouping` **node type** returns for the negative-only nodes such as `renal abnormality`, which cannot be a FindingClass or a Diagnosis once those are separate types and the node parents both; [10 S8](./10-decision-record-2026-09-02.md). The argument below still holds for positively reportable classes.) "a collection of related findings described together" is a structural role, not a kind of finding. `upper abdominal abnormality` is a `finding` that happens to sit above others in the is-a hierarchy; whether a class is a grouping falls out of its relationships. Making it also an `entity_type` value would state the same fact twice. (The inference question it raises is [00, Issue A](./00-current-understanding.md).)
-
-**Third column is the point.** The values differ in what they structurally require, which is what [02 Q1](./02-review-questions.md) was asking after: for `measurement`, `diagnosis`, and `assessment` the answer to "does entity_type have structural consequences" is yes; for the rest it is a classification label. To be tested against the published sets in the smoke test.
+The finding/diagnosis definitions are OIFM's: a finding is what you see; a diagnosis is what you can name from the imaging appearance.
 
 ## 6. What this settles in [00](./00-current-understanding.md)
 
 - **Issue H** — location is a grammar-level pointer; what the vocabulary owes is anatomic scope guidance over three kinds of value, with a declared kind and strength (§2).
-- **New requirement** — the anatomy substrate must be able to name structure *types*; being added upstream ([04](./04-anatomy-gaps.md)).
+- **New requirement** — the anatomy must be able to name structure *types*; RadLex does, through its is-a (S127), and the CDE project defines no anatomy of its own (S121).
 - **Owner decision S39** — Measurement is distinct from DataElement; method is optional and unspecified by default (§4.3). DataElement value sets may be ordered or unordered, with that distinction made explicit.
-- **`entity_type`** — allowed values fixed; `grouping` and `recommendation` dropped (§5).
-- **Modelling guidance** — presumption toward general FindingClasses with location carried separately (§2.4).
+- **`entity_type`** — its values became node types, or are out of scope (§5).
+- **Modelling guidance** — classes are location-specific; generalities such as lesion and mass are patterns at a location, not classes (§2.4).
