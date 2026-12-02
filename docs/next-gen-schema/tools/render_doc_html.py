@@ -228,8 +228,13 @@ LEGEND = """<div class="legend" aria-label="How to read the pseudo-code">
 <span><i class="sw" style="background:var(--res-line)"></i>shaded blocks: the result graph, for orientation only</span>
 </div>"""
 
+# For a page published to readers outside the project (--outside): no decision numbers, no right-hand marks.
+OUTSIDE_LEGEND = """<div class="legend" aria-label="How to read the pseudo-code">
+<span><i class="sw" style="background:var(--res-line)"></i>shaded blocks: the Patient Context, how the report uses the definitions, for orientation only</span>
+</div>"""
 
-def build(src, dst):
+
+def build(src, dst, outside=False):
     meta, body = split_frontmatter(open(src, encoding="utf-8").read())
     body = re.sub(r"^# .*\n", "", body, count=1, flags=re.M)
     text, blocks = preprocess(body)
@@ -242,11 +247,21 @@ def build(src, dst):
     parts = re.split(r"(?=<h2 )", out)
     intro, secs = parts[0], parts[1:]
     intro = intro.replace("</p>", "</p>", 1)
-    cards = [f'<section class="intro">{intro}{LEGEND}</section>'] + [f"<section>{s}</section>" for s in secs]
+    cards = [f'<section class="intro">{intro}{OUTSIDE_LEGEND if outside else LEGEND}</section>'] + [f"<section>{s}</section>" for s in secs]
     toc = toc_html([{"children": getattr(md, "toc_tokens")}])
     title = meta.get("title", "Document")
     desc = meta.get("description", "")
     date = str(meta.get("generated", {}).get("at", datetime.date.today()))
+    if outside:
+        eyebrow = f"Worked example · provisional definitions · synthesized clinical data · {date}"
+        lede = html.escape(desc)
+        footer = "Every clinical detail is synthesized for this example. Every definition is provisional."
+    else:
+        eyebrow = f"Next-generation CDE schema · worked example · draft of {date}"
+        lede = ("Initial imaging staging of a part-solid lung mass under AJCC 9th edition: the report, the definition-graph nodes "
+                "and edges it needs, and the change notes. Numbers such as S93 are rows of the project's decision record, where "
+                "the owner's words are quoted.")
+        footer = f"Generated from the bundle document {html.escape(os.path.basename(src))} on {date}. Every clinical detail is illustrative."
     page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -259,16 +274,16 @@ def build(src, dst):
 </head>
 <body>
 <header class="top">
-<div class="eyebrow">Next-generation CDE schema · worked example · draft of {date}</div>
+<div class="eyebrow">{eyebrow}</div>
 <h1>{html.escape(title)}</h1>
-<p class="lede">Initial imaging staging of a part-solid lung mass under AJCC 9th edition: the report, the definition-graph nodes and edges it needs, and the change notes. Numbers such as S93 are rows of the project's decision record, where the owner's words are quoted.</p>
+<p class="lede">{lede}</p>
 </header>
 <div class="wrap">
 <nav class="toc side" aria-label="Contents"><div class="t">Contents</div>{toc}</nav>
 <main>
 <details class="mtoc"><summary>Contents</summary><nav class="toc" aria-label="Contents">{toc}</nav></details>
 {"".join(cards)}
-<footer>Generated from the bundle document {html.escape(os.path.basename(src))} on {date}. Every clinical detail is illustrative.</footer>
+<footer>{footer}</footer>
 </main>
 </div>
 <button class="theme" type="button" aria-label="Toggle dark mode">Dark</button>
@@ -283,5 +298,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("src")
     ap.add_argument("dst")
+    ap.add_argument("--outside", action="store_true", help="for readers outside the project: no decision numbers or right-hand marks legend")
     a = ap.parse_args()
-    build(os.path.join(BASE, a.src), os.path.join(BASE, a.dst))
+    build(os.path.join(BASE, a.src), os.path.join(BASE, a.dst), a.outside)

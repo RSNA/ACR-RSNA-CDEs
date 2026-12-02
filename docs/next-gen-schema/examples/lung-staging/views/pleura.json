@@ -1,0 +1,10 @@
+{
+  "kind": "figure",
+  "section": "pleura",
+  "title": "Pleura",
+  "observations": [
+    "obs-effusion",
+    "obs-pleural-nodularity",
+    "obs-pneumothorax"
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "note": "Content of the guided tour on the lung staging page. Regions are in figure units of the named figure (the section figures are 1900 wide, the views 1148 wide). A record is filled in at build time from the report file the figure is drawn from; a definition is filled in from the graph, trimmed to id, node, name, and values.",
+  "slides": [
+    {
+      "title": "One report, two planes",
+      "stops": [
+        {
+          "figure": "view-pleura",
+          "region": [0, 0, 1148, 930],
+          "text": [
+            "Every sentence of a radiology report makes assertions. This one, from the Pleura section, makes three: pleural effusion, nodular pleural thickening, and pneumothorax, each absent.",
+            "Above the rule is the <b>Patient Context</b>: what this radiologist asserted about this patient, one card for each Observation. Below it is the <b>Foundation Context</b>: the shared definitions the Observations point to.",
+            "The pointers run one way, down. A report never changes a definition, and a definition never refuses what a radiologist asserts."
+          ],
+          "records": [{"record": {"section": "pleura", "id": "obs-effusion"}, "label": "The record behind the pleural effusion card"}]
+        }
+      ]
+    },
+    {
+      "title": "How a finding class is defined",
+      "stops": [
+        {
+          "figure": "lungs-and-airways",
+          "region": [0, 1510, 960, 800],
+          "text": [
+            "A finding class is defined once and used by every report. <b>Part-solid pulmonary mass</b> belongs in the lung: that is its anatomic scope. It is defined by its part-solid attenuation, and it has a solid component, a class of its own, joined to it by the has-component link.",
+            "The anatomy is RadLex's. A report can place the mass anywhere at or below the lung; here, the anterior segment of the right upper lobe."
+          ]
+        },
+        {
+          "figure": "lungs-and-airways",
+          "region": [950, 1790, 830, 666],
+          "text": [
+            "Its <b>elements</b> say what can be recorded about it, and with which values: presence, attenuation, margin, and a measurement, the long-axis diameter. Elements such as presence and severity are shared by many classes.",
+            "The codes are placeholders; they stand for the real codes to come, as in any other ontology."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A staging system is a definition too",
+      "stops": [
+        {
+          "figure": "view-scheme",
+          "region": [20, 990, 980, 960],
+          "text": [
+            "<b>AJCC lung cancer staging, Version 9</b>, is defined the same way: a scheme with elements of its own, the classification, T, N, and M categories, and the stage group, each with its values.",
+            "Values can nest: N2 holds N2a and N2b, so a system asking for N2 can find N2a. Lung cancer is linked to the scheme as <b>assessed by</b> it.",
+            "The scheme says what a stage can be, not what any patient's stage is."
+          ],
+          "records": [{"definition": "DE-905006", "label": "The N category element, trimmed to its values"}]
+        }
+      ]
+    },
+    {
+      "title": "The grammar of assertions",
+      "stops": [
+        {
+          "figure": "impression",
+          "region": [770, 1310, 722, 652],
+          "text": [
+            "What a radiologist can assert lives only in the Patient Context. In this part of the Impression:",
+            "<b>An absence is an assertion.</b> “No contralateral hilar …” records hilar lymphadenopathy as absent.",
+            "<b>A hedge is a flag, not free text.</b> “No evidence of distant metastatic disease” is absent, near-certain.",
+            "<b>The same thing, said twice.</b> The Impression's Observation is linked to the same Observation stated in Mediastinum and Hila, drawn dashed, with a link to its section. Ids starting <b>imp-</b> are the Impression's; <b>obs-</b>, the Findings'.",
+            "The red \u201crests on\u201d lines belong to the stage, on the last slide."
+          ],
+          "records": [
+            {"record": {"section": "impression", "id": "imp-distant-chest"}, "label": "An absence with a near-certain flag"}
+          ],
+          "explore": {
+            "intro": "Go look at these too:",
+            "links": [
+              {"section": "Impression", "text": "“Suspicious for nodal metastases”: present, possible"},
+              {"section": "Mediastinum and Hila", "text": "“No mediastinal invasion”: the mass and a structure, absent"},
+              {"section": "Lungs and Airways", "text": "“No separate nodules in the right upper lobe”: an absence with an exception, the mass"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "The stage, and what it rests on",
+      "stops": [
+        {
+          "figure": "view-stage",
+          "region": [30, 480, 1088, 830],
+          "text": [
+            "The stage this patient got is an assertion too. The card records cT2a, cN2a, and cM0 (the c is for clinical), and the stage group IIIA, which comes from T, N, and M together.",
+            "Each category shows its grounds: T rests on the 3.4 cm solid component; N on the involved right lower paratracheal node."
+          ],
+          "records": [{"record": {"section": "impression", "id": "asm-stage"}, "label": "The stage record"}]
+        },
+        {
+          "figure": "view-stage",
+          "region": [30, 1365, 1088, 660],
+          "text": [
+            "Absences are grounds too. No contralateral hilar or mediastinal nodes, and none above the clavicle, rule out N3; no other involved mediastinal station keeps N2 at N2a; no distant disease in the chest or upper abdomen gives M0."
+          ]
+        },
+        {
+          "figure": "view-stage",
+          "region": [30, 2090, 1088, 700],
+          "text": [
+            "Some of the absences are stated in other sections: the other mediastinal stations in Mediastinum and Hila, the liver and adrenal glands in Upper Abdomen, the bones in Bones. Those are drawn dashed, each with a link to its section; the stage rests on them where they are stated."
+          ],
+          "finish": "That's the tour. Open the report to explore every section, or read the background on this worked example."
+        }
+      ]
+    }
+  ]
+}

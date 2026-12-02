@@ -10,3 +10,4 @@ site/
 __pycache__/
 .firecrawl/
 docs/next-gen-schema/.cache/
+.wrangler/

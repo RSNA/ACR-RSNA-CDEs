@@ -77,7 +77,7 @@ FLAG_COLOR = "#c2410c"
 CONNECTION_KINDS = ("contacts", "invades", "compresses", "exerts mass effect on")
 CONNECTION_COLOR = "#334155"
 FAMILY_EDGES = {"SUBTYPE_OF", "HAS_COMPONENT", "COMPONENT_OF", "MAY_MANIFEST_AS",
-                "MAY_CAUSE", "OCCURS_WITH", "MAY_PROGRESS_TO"}
+                "MAY_CAUSE", "OCCURS_WITH", "MAY_PROGRESS_TO", "ASSESSED_BY"}
 
 
 class ReportError(ValueError):

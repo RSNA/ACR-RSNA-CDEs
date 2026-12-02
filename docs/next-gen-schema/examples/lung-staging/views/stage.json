@@ -1,0 +1,25 @@
+{
+  "kind": "figure",
+  "section": "impression",
+  "title": "The stage and what it rests on",
+  "observations": [
+    "imp-cancer",
+    "imp-solid",
+    "imp-lad-4R",
+    "imp-met-4R",
+    "imp-lad-left-med",
+    "imp-lad-10L",
+    "imp-lad-supraclav",
+    "imp-distant-chest",
+    "imp-distant-abdomen",
+    "obs-lad-2R",
+    "obs-lad-L-para",
+    "obs-lad-prevasc",
+    "obs-lad-ap",
+    "obs-lad-subcarinal",
+    "obs-lad-paraesoph",
+    "obs-liver",
+    "obs-adrenal",
+    "obs-bone-met"
+  ]
+}

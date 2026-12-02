@@ -1,0 +1,30 @@
+// Cloudflare Worker that serves the lung staging tour as plain static files (no script).
+// Deploy from the repository root, after the site has been built into ../.preview/tour-site/:
+//   wrangler deploy --config docs/next-gen-schema/tour/wrangler.jsonc
+// IMPORTANT: the site build must copy tour/_headers into the site folder (.preview/tour-site/_headers).
+// Wrangler reads _headers from the assets directory only, so it is not applied from this folder.
+{
+  // Worker name; with the account's workers.dev subdomain the address is
+  // https://lung-staging-two-planes.talkasab.workers.dev
+  "name": "lung-staging-two-planes",
+
+  // No "main": an assets-only Worker has no script. Requests with no matching file get a 404.
+  // Runtime behavior date. Newest date the installed Wrangler (4.168.0) local runtime accepts; today (2026-12-02) fails locally.
+  // Nothing in this static site depends on it.
+  "compatibility_date": "2026-11-30",
+
+  "assets": {
+    // Static site folder, resolved relative to THIS config file (not the working directory).
+    "directory": "../.preview/tour-site",
+    // Default, stated explicitly: /background serves background.html, and /background.html and
+    // /index.html redirect (307) to /background and /. Links to index.html and background.html still work.
+    "html_handling": "auto-trailing-slash",
+    // Missing path returns a plain 404 (the default, stated explicitly), never index.html.
+    "not_found_handling": "none"
+  },
+
+  // Keep the public https://<name>.talkasab.workers.dev address.
+  "workers_dev": true,
+  // Turn off the per-version public addresses (<version>-<name>.talkasab.workers.dev).
+  "preview_urls": false
+}

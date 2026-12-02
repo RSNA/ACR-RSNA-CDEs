@@ -22,7 +22,7 @@ sources:
 
 **Status:** Draft of 16 October 2026, which the reviewer analysed in November; brought in line on 30 November 2026 with the owner's decisions since (S100 to S139). The changes her analysis calls for that are not yet decided are tracked in [the reviewer response plan](../plans/2026-11-16-reviewer-response-lung-staging.md). It enables a later presentation to stakeholders and does not make it. It has three parts: the clinical scenario and report (sections 1 and 2), pseudo-code of the definition-graph nodes and edges the report needs (section 3), and the change notes sorted by who acts on them (section 4). Every clinical detail is illustrative, invented by Claude for the demonstration; the scenario, the report, and every group of definitions were reviewed with the owner between 14 and 16 October 2026, and values and frequencies marked as Claude's remain illustrative. The owner's decisions are in the [decision record](10-decision-record-2026-09-02.md) (S84 to S99), quoted; background facts on staging come from [the staging references](../plans/2026-10-14-lung-staging-references.md); the working history is [the demonstration plan](../plans/2026-10-14-lung-staging-demo.md).
 
-**Reading the pseudo-code.** It states definitions only: nodes, edges, and values. Each block is followed by "How the report uses it", the result graph, shown for orientation only; report phrases, absent and present Observations, exception relations, connections, and inferences live there and in section 4.4, never in the definitions. In the result graph a flat statement carries no certainty marking, and a qualified one is flagged near-certain or possible (S136); the flag on each hedge below is Claude's placement ([15 §4](15-the-observation.md)). The Findings and the Impression are separate assertions, so a finding the Impression restates is a second Observation about the same thing (S133); the blocks below show the Findings' Observations.
+**Reading the pseudo-code.** It states definitions only: nodes, edges, and values. Each block is followed by "How the report uses it", the result graph, shown for orientation only; report phrases, absent and present Observations, exception relations, connections, and inferences live there and in section 4.4, never in the definitions. In the result graph a flat statement carries no certainty marking, and a qualified one is flagged near-certain or possible (S136); the flag on each hedge below is Claude's placement ([15 §4](15-the-observation.md)). The Findings and the Impression are separate assertions, so a finding the Impression restates is a second Observation about the same thing (S133); where the Impression restates a finding, the blocks below show the Findings' Observation.
 
 ## 1. The clinical scenario
 
@@ -310,7 +310,7 @@ thorax                                                   data
     pulmonary hilum, + left, right                       data (RID34566 and sided forms)
                                                                contains hilar lymph nodes (10)
   pulmonary ligament, + left, right                      new   contains pulmonary ligament lymph nodes (9)
-  chest wall                                             data or new (to check)
+  chest wall (RID2468)                                   data
     parasternal region, + left, right                    new   contains internal mammary lymph nodes
 supraclavicular region, + left, right                    new   contains supraclavicular lymph nodes (1)
 axilla, + left, right                                    new   contains axillary lymph nodes
@@ -508,7 +508,7 @@ What the result graph reads from these, using definition facts and adding none (
 
 ### 3.5 The staging assessment
 
-Claude's draft of 2026-10-16, reviewed with the owner (one scheme with four axes; categories as value nodes that can nest; the edge agreed; "presumptive" needing no representation). S97. Only the output representation is defined: the scheme, its categories, and what it assesses. The rule that computes a stage from the findings is not (S86). Built on the reviewer's AssessmentScheme node type (a named scheme with an issuing authority and its own version clock, holding its categories inline with a rank). Categories and stage groups are from [the staging references](../plans/2026-10-14-lung-staging-references.md).
+Claude's draft of 2026-10-16, reviewed with the owner (one scheme with four axes; categories as value nodes that can nest; the edge agreed; "presumptive" needing no representation). S97. Only the output representation is defined: the scheme, its categories, and what it assesses. The rule that computes a stage from the findings is not (S86). Built on the reviewer's AssessmentScheme node type (a named scheme with an issuing authority and its own version clock, holding its categories inline with a rank; here each category is instead a value node, and values can nest, S143). Categories and stage groups are from [the staging references](../plans/2026-10-14-lung-staging-references.md).
 
 ```
 AssessmentScheme  AJCC lung cancer staging, Version 9          new
@@ -540,7 +540,7 @@ Diagnosis     lung cancer                                      existing
 **How the report uses it** (result graph, for orientation only):
 
 ```
-Observation L   lung cancer, present, possible; A supports L ("highly suspicious for
+Observation L   lung cancer, present, near-certain (S141); A supports L ("highly suspicious for
                 primary lung cancer", in the Impression; 3.2)
                 location: upper lobe of right lung, as the Impression states it
 Assessment M    AJCC lung cancer staging, Version 9, of L
@@ -560,7 +560,7 @@ Out of scope for now (S87). The owner's hypothesis is recorded: a generic recomm
 
 ### 3.7 The background findings
 
-Claude's draft of 2026-10-16, reviewed with the owner the same day (airway obstruction, not stenosis; emphysema NOS and three subtypes with defining values of an emphysema type element; no aortic calcification class; interval change on every abnormal-size finding; thymic involution characterizes a normal structure and is not a finding). Same marks as 3.3. Three kinds of statement: findings with a severity (emphysema, the calcifications, the degenerative change); "normal size" and "normal caliber", which are the radiologist's normal call and so are absent abnormal-size findings (S92); and measured or described normal anatomy, the structure described directly (S106).
+Claude's draft of 2026-10-16, reviewed with the owner the same day (airway obstruction, not stenosis; emphysema NOS and three subtypes with defining values of an emphysema type element; no aortic calcification class; interval change on every abnormal-size finding). Same marks as 3.3. Three kinds of statement: findings with a severity (emphysema, the calcifications, the degenerative change); "normal size" and "normal caliber", which are the radiologist's normal call and so are absent abnormal-size findings (S92); and measured or described normal anatomy, the structure described directly (S106).
 
 ```
 # Emphysema
@@ -706,7 +706,7 @@ All clinical content here is the owner's or Claude's drafts for the owner, never
 - **Pulmonary parenchymal lesion** (new; the name is open, S110) carries pulmonary margin and pulmonary lesion composition (on CT), moved up from the nodule and the mass so that both inherit them (owner, 2026-10-16).
 - **Pulmonary mass:** remove distribution and lesion count (group properties, S89); bind the size family tops. Calcification as a component finding is parked.
 - **New:** pulmonary parenchymal lesion, with pulmonary nodule and pulmonary mass under it (S96); part-solid pulmonary mass.
-- **Background findings** (3.7, reviewed with the owner, 2026-10-16): new emphysema (NOS) with centrilobular, paraseptal, and panlobular subtypes, each with a fixed defining value of a new emphysema type element, and a new zonal predominance element; arterial calcification with coronary artery calcification under it (agreed with the owner, 2026-10-16: no aortic calcification class; a few other named sites may need their own class later); atherosclerosis; cardiomegaly, aortic dilation, esophageal dilation, esophageal wall thickening, airway obstruction; degenerative change of spine; a new thymic involution element.
+- **Background findings** (3.7, reviewed with the owner, 2026-10-16): new emphysema (NOS) with centrilobular, paraseptal, and panlobular subtypes, each with a fixed defining value of a new emphysema type element, and a new zonal predominance element; arterial calcification with coronary artery calcification under it (agreed with the owner, 2026-10-16: no aortic calcification class; a few other named sites may need their own class later); atherosclerosis; cardiomegaly, aortic dilation, esophageal dilation, esophageal wall thickening, airway obstruction; degenerative change of spine; a new thymic involution finding class (S142).
 - **Solid component:** renamed "solid component of part-solid pulmonary parenchymal lesion"; second whole added; "solid component diameter" removed.
 - **Lymph nodes:** mediastinal lymphadenopathy loses short-axis diameter, nodal architecture, nodal shape, and FDG avidity, which move to the lymph node (S92); new lymph node metastasis, a subtype of metastatic disease with an anatomic scope of lymph node (S91); new hilar, supraclavicular, axillary, and internal mammary lymphadenopathy; the new manifestation edges in 3.3.
 - **Pertinent negatives** (3.4, reviewed with the owner, 2026-10-15 and 2026-10-16): new endobronchial lesion, obstructive pneumonitis, pericardial effusion, malignant pericardial effusion, chest wall mass, bone lesion with the bone lesion density element, hepatic lesion (with hepatic mass under it, and likewise renal mass under her renal lesion), and the groupings adrenal abnormality (with adrenal nodule under it) and abdominal abnormality; new distant metastatic disease (S93); new site metastases (pulmonary, pleural, hepatic, adrenal, bone), each a subtype of metastatic disease with the manifestation edges moved down to them (pulmonary metastasis may manifest as pulmonary parenchymal lesion, and as pulmonary nodule, the more frequent case); lung cancer may manifest as endobronchial lesion and may cause obstructive pneumonitis; lung cancer's "may metastasize to" edges with their frequencies (S94; the frequencies are Claude's, illustrative).

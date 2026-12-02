@@ -2,6 +2,10 @@
 
 Change history for the next-gen schema bundle, newest first. Decisions are recorded in [10](10-decision-record-2026-09-02.md); this log records what changed in the bundle and when.
 
+## 2026-12-02
+
+**A guided tour of the lung staging page** ([plan](../plans/2026-12-02-lung-staging-tour-and-site.md)), five slides for software engineers and architects: one report in two planes; how a finding class is defined; a staging system as a definition; the grammar of assertions; the stage and what it rests on. The page's build moved into the repository (`tools/lung_page/`, inputs in `examples/lung-staging/`, its provisional lung definitions kept apart from `graph/`), and a static site for a Cloudflare Worker is built by `tools/lung_page/build_site.sh`, with a background page (`tour/lung-staging-background.md`) rewritten for outside readers. The renderer draws the link from a class to the scheme that assesses it (lung cancer to its staging scheme); no committed figure changes. The lung staging demonstration ([14](14-lung-staging-demonstration.md)) is corrected where it still followed superseded decisions: lung cancer near-certain, thymic involution a finding class, the scheme's categories as value nodes.
+
 ## 2026-12-01
 
 **The two-plane picture** draws no arrows from the report text to the Observations (D38): the colored underline, the id beneath it, and the card's color make the connection. The five report figures were redrawn; nothing else in them changed. When the anatomy is too wide for its column, the elements and measurements go below it in two columns, and a long measurement method wraps in its card. An exception (`EXCEPT`) may now run from any absent Observation, not only from a Grouping (S140), with the check that a present finding under a denial needs one applying to every absent Observation; the renderer's tests cover both.

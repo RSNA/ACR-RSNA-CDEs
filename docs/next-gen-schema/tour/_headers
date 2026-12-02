@@ -1,0 +1,15 @@
+# Cloudflare static assets headers (copy into the site folder next to index.html).
+# Rules are cumulative: every request matching a pattern gets that pattern's headers.
+# Do not set Cache-Control in a broad rule and again in a narrower one; values would be joined.
+
+# Unlisted site: ask search engines not to index or follow anything.
+/*
+  X-Robots-Tag: noindex, nofollow
+
+# Figures and logos change rarely: cache for a day.
+/*.svg
+  Cache-Control: public, max-age=86400
+/*.png
+  Cache-Control: public, max-age=86400
+
+# The pages and data files keep Cloudflare's default (revalidate every time, ETag), so edits show at once.
