@@ -40,11 +40,12 @@ python3 docs/next-gen-schema/tools/graph.py dump            # the merged graph, 
 
 | File | Holds |
 |---|---|
-| `relationships.jsonl` | one `RelationshipType` line per edge type: hers, with their domains, ranges, and props, plus ours (`SEX`, `AGE_APPLICABILITY`, `TIME_COURSE`, `INTERPRETED_FROM`) and the widenings the dispositions need (S57, S60, S67) |
+| `relationships.jsonl` | one `RelationshipType` line per edge type: hers, with their domains, ranges, and props, plus ours (`SEX`, `AGE_APPLICABILITY`, `TIME_COURSE`, `INTERPRETED_FROM`) and the widenings the dispositions need (S57, S60, S67; a scheme has its elements and a value can be a subtype of another value, S143) |
 | `concepts.jsonl` | the sex, age, and time-course concepts (S31), which her graph defers; modality and subspecialty are her nodes, and region is derived (S66) |
 | `measurements.jsonl` | the measurement family tops (S60) and the `SUBTYPE_OF` edges from her measurements to them; measurements of normal structures scoped to their anatomy (S62) |
 | `nodule.jsonl` | the minimum count on her part-solid nodule's component edge (S58) and the progression edge from pulmonary nodule to pulmonary mass (S67) |
 | `pleural-effusion.jsonl` | the paired pleural effusion diagnosis (S57) with her effusion diagnoses under it, our causes where hers lacks the edge, and the pleural abnormality grouping and its tree |
+| `lung-cancer-staging.jsonl` | AJCC lung cancer staging, Version 9, as an assessment scheme (S97, S143): the scheme, its T, N, M, stage group, and classification elements, each element's values, and the values that are subtypes of others (N2a and N2b under N2), and the link from lung cancer to the scheme; a package of its own for the reviewer |
 | `pyelonephritis.jsonl` | the paired pyelonephritis diagnosis (S57) over her acute and chronic diagnoses and our emphysematous and xanthogranulomatous ones, the renal abnormality grouping and its tree, and the negation content for the report example |
 
 ## Line shapes

@@ -75,14 +75,11 @@ No pleural effusion, pleural nodularity, or pneumothorax.
 **Mediastinum and Hila:**
 An enlarged right lower paratracheal lymph node measures 1.6 cm in short axis (image 41, series 3). An enlarged right hilar lymph node measures 1.3 cm in short axis (image 49, series 3). No right upper paratracheal, left paratracheal, prevascular, aortopulmonary window, subcarinal, or paraesophageal lymphadenopathy. No left hilar or supraclavicular lymphadenopathy. No mediastinal invasion. The thymus is involuted.
 
-**Heart and Pericardium:**
 The heart is normal in size. Moderate coronary artery calcifications. No pericardial effusion.
 
-**Vasculature:**
 The thoracic aorta is normal in caliber with mild atherosclerotic calcification. The main pulmonary artery measures 2.7 cm. No central pulmonary embolism, within the limits of a non-dedicated study.
 
-**Esophagus:**
-Normal caliber without wall thickening.
+The esophagus is normal in caliber without wall thickening.
 
 **Bones:**
 No suspicious lytic or sclerotic lesions. Mild degenerative changes of the thoracic spine.
@@ -642,15 +639,14 @@ FindingClass  degenerative change of spine                     new
 AnatomicLocation  main pulmonary artery (RID975)
   measurements    single spatial dimension, NOS, scoped to it (S62)
                     (recommended: diameter)
-AnatomicLocation  thymus (RID1430)
-  elements        thymic involution, scoped to it (S62)       new (Claude's; agreed with the owner, 2026-10-16)
-  # Characterization of a normal structure, not a finding of pathology (owner, 2026-10-16).
-  # No edge is written on the RadLex node (S62, S121).
-DataElement   thymic involution                                new
-  values          involuted, partially involuted, not involuted
+
+# Thymic involution
+FindingClass  thymic involution                                new (owner, 2026-12-01, S142)
+  anatomic scope  thymus (RID1430) (required)
+  elements        presence
 ```
 
-The anatomy for this group is RadLex's: artery (RID478) as a structure type (S127), heart, aorta, thoracic aorta (RID879), esophagus, trachea (RID1247), main bronchus (RID34918), main pulmonary artery, pulmonary artery (RID974), set of coronary arteries, thymus, spine, thoracic vertebral column (RID34572). Where "central" pulmonary arteries are located is open.
+The anatomy for this group is RadLex's: artery (RID478) as a structure type (S127), heart, aorta, thoracic aorta (RID879), esophagus, trachea (RID1247), main bronchus (RID34918), main pulmonary artery, pulmonary artery (RID974), set of coronary arteries, thymus, spine, thoracic vertebral column (RID34572). The central pulmonary arteries are the pulmonary arteries in the hila (C22); RadLex 4.4 has the pulmonary hilum (RID34566) and the pulmonary artery but no node for the pulmonary artery within the hilum, so the pulmonary artery stands in, pending a request to RadLex.
 
 **How the report uses it** (result graph, for orientation only):
 
@@ -666,11 +662,11 @@ Absent          cardiomegaly at heart ("The heart is normal in size")
 Absent          aortic dilation at thoracic aorta ("normal in caliber")
 Observation R   main pulmonary artery, the structure itself (S106); diameter 2.7 cm
                 one Observation only: no normal or abnormal call is made (S92)
-Observation S   thymus, the structure itself; thymic involution involuted ("The thymus is involuted")
+Observation S   thymic involution, present, location: thymus ("The thymus is involuted")
 Absent          esophageal dilation and esophageal wall thickening at esophagus
-                ("Normal caliber without wall thickening")
+                ("normal in caliber without wall thickening")
 Absent          airway obstruction at trachea and at main bronchus ("The central airways are patent")
-Absent          pulmonary embolism at main pulmonary artery and pulmonary artery
+Absent          pulmonary embolism, near-certain, at the pulmonary arteries in the hila (C22)
                 ("No central pulmonary embolism, within the limits of a non-dedicated study")
 Observation T   degenerative change of spine, present, severity mild, location: thoracic vertebral column
 ```
@@ -696,10 +692,10 @@ Sorted by who acts on them (owner, 2026-10-15: "This is exactly right"). Decisio
 - **A new kind of edge: from a primary cancer to a site metastasis** (S94; the owner: "let's PROPOSE a new kind of edge here"). Metastatic disease from a lung primary has different manifestations, or at least different frequencies, from metastatic disease in general. The edge goes from the primary (lung cancer) to each site metastasis (adrenal metastasis, bone metastasis, and so on) and carries the frequency the way her manifestation edges carry typicality. It keeps the site metastases generic, so there is no node for every primary and site. Named "may metastasize to" (owner, 2026-10-15).
 - **An organ's mass is a subtype of that organ's lesion** (owner, 2026-10-16, S96). Hepatic mass goes under the new hepatic lesion, and her renal mass under her renal lesion, so that "no liver lesion" covers a mass. In the lung, the new pulmonary parenchymal lesion is the parent of both the nodule and the mass, with the existing "pulmonary nodule may progress to pulmonary mass" edge between them (S67).
 - **Worth knowing, no change: three definition facts the pertinent negatives rest on.** Subtype edges; the obligate typicality on her manifestation edges; and the Grouping node type, still the one ask of her for these (S82). The definitions supply only these; how the result graph uses them is the owner's (4.4). New here: a grouping can sit under another grouping (adrenal abnormality under abdominal abnormality), and its anatomic scope then passes down like any other (S79).
-- **Describing anatomy directly** (S106, her recommendation). There is no "anatomy description" class: the structure takes its descriptors as a finding class does, in her form, each descriptor scoped to the anatomy node with no edge written on the RadLex node (S62): the lymph node with the size family tops and nodal architecture, nodal shape, and FDG avidity; the main pulmonary artery with its diameter; the thymus with thymic involution. Is-a carries these to every kind of node. This is what lets a measurement or a description of normal anatomy stand without a finding, and what the split above rests on; in a report the Observation's subject is the structure itself.
+- **Describing anatomy directly** (S106, her recommendation). There is no "anatomy description" class: the structure takes its descriptors as a finding class does, in her form, each descriptor scoped to the anatomy node with no edge written on the RadLex node (S62): the lymph node with the size family tops and nodal architecture, nodal shape, and FDG avidity; the main pulmonary artery with its diameter. Thymic involution is a finding class of its own, scoped to the thymus (S142). Is-a carries these to every kind of node. This is what lets a measurement or a description of normal anatomy stand without a finding, and what the split above rests on; in a report the Observation's subject is the structure itself.
 - *Under discussion with the owner, not yet for her:* separate nodes for group findings ([note](../plans/2026-10-15-individual-and-group-findings.md), S89).
 - **An assessment scheme with several axes** (owner, 2026-10-16, S97). TNM staging is one scheme, with one authority and one version clock, and four axes that are elements of the scheme (T, N, M, and the stage group), where her schemes have one list. A classification prefix (clinical, pathological, post-therapy) is part of the scheme too.
-- **Values as their own nodes, and value hierarchies** (owner, 2026-10-16, S97; the owner asked for this to be noted). A possible value of an element is a distinct node, and value nodes can form is-a hierarchies. Her DataElement values are already nodes, with no is-a among them; her scheme categories are held inline. Staging needs both: N2a and N2b are subtypes of N2, and reports say "N2 disease" as well as "N2a". The hierarchy is useful elsewhere too; for example (Claude's), interval change could have "changed" with increased and decreased under it, so that a report saying only "changed" has a value to point at.
+- **Values as their own nodes, and value hierarchies** (owner, 2026-10-16, S97; the owner asked for this to be noted). A possible value of an element is a distinct node, and value nodes can form is-a hierarchies. Her DataElement values are already nodes, with no is-a among them; her scheme categories are held inline. Staging needs both (S143: a scheme has its elements, and a value can be a subtype of another value; the staging definitions are in [`graph/lung-cancer-staging.jsonl`](./graph/lung-cancer-staging.jsonl)): N2a and N2b are subtypes of N2, and reports say "N2 disease" as well as "N2a". The hierarchy is useful elsewhere too; for example (Claude's), interval change could have "changed" with increased and decreased under it, so that a report saying only "changed" has a value to point at.
 - **One kind of contact for every lesion.** Because contact and invasion are connections in the result graph (S131), the same kinds serve a pulmonary mass touching the pleura, a renal mass invading the renal vein, and a pancreatic mass contacting the superior mesenteric artery, with no class per organ and no generic "lesion" concept, which the owner does not want (S5, S6).
 
 ### 4.2 Content, for the reviewer to add to the provisional graph
@@ -729,10 +725,11 @@ The CDE project defines no anatomic structures or relations: whatever this demon
 ### 4.4 Result graph, for the owner
 
 - "No pleural contact" is a contact connection from the mass to the pleura, absent; "No mediastinal invasion" an invasion connection to the mediastinum, absent (S105, S131).
-- The Findings and the Impression are separate assertions: a finding the Impression restates is a second Observation, joined to the first by a relation saying both are about the same thing (S133).
+- The Findings and the Impression are separate assertions: a finding the Impression restates is a second Observation, joined to the first by `SAME_REFERENT`, the relation saying both are about the same thing (S133).
 - "Highly suspicious for primary lung cancer" and "suspicious for nodal metastases" are interpretations, each an assertion of its own: a diagnosis Observation with its own location, present and flagged, supported by the finding (S134, S135, S137).
 - Three readings of absence, each resting on a definition fact and adding none: an absent class covers its subtypes (S29); an absent finding rules out a diagnosis whose manifestation it is marked obligate (S95, S130); an absent grouping covers everything under it, its subtypes (S123, S124). "Separate" is the exception relation to the primary (S82, S96).
 - The N category, the T and M categories, and the stage group are result-graph statements computed by rules outside the definitions (S85, S86).
+- The stage states what each category rests on, the absences included (no other nodal station, nothing on the opposite side, no distant metastatic disease), and that the stage group comes from the T, N, and M categories together (D41).
 - Recommendations are result-graph objects; definitions for them are out of scope for now (S87).
 - Background findings (3.7, reviewed with the owner, 2026-10-16): "normal in size" and "normal in caliber" are absent abnormal-size findings (S92); "atherosclerotic calcification" is the finding with the diagnosis it manifests; the plural "calcifications" is one finding with a severity, not a group of individual findings (S89); "within the limits of a non-dedicated study" is a limitation of the exam, to be carried on the Observation or the exam; "moderate" in "moderate centrilobular emphysema" is the generic severity (S126).
 - The staging assessment (3.5): an assessment of the lung cancer Observation, with the classification stored once, a category on each axis, and links to the Observations each category rests on. "Presumptive" needs no representation: the result graph already represents the radiologist's assertions (owner, 2026-10-16).

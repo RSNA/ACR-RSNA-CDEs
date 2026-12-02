@@ -2,7 +2,7 @@
 {"observation":"obs-nephrogram","subject":"FC-000026","location":"RID29663","values":{"DE-000001":"present"},"quote":"striated nephrogram","span":[25,44]}
 {"observation":"obs-hydronephrosis","subject":"FC-000035","location":"RID29663","values":{"DE-000001":"present","DE-000020":"mild"},"quote":"mild hydronephrosis","span":[46,65]}
 {"observation":"obs-stranding","subject":"FC-000027","location":"RID32987","values":{"DE-000001":"present"},"quote":"perinephric stranding","span":[71,92]}
-{"observation":"obs-diagnosis","subject":"DX-900002","location":"RID29663","values":{"DE-000001":"present"},"confidence":"consistent with","quote":"pyelonephritis","span":[110,124]}
+{"observation":"obs-diagnosis","subject":"DX-900002","location":"RID29663","values":{"DE-000001":"present"},"certainty":{"DE-000001":"near-certain"},"quote":"pyelonephritis","span":[110,124]}
 {"observation":"obs-abscess","subject":"DX-900008","location":"RID29663","values":{"DE-000001":"absent"},"quote":"No associated abscess","span":[126,147]}
 {"observation":"obs-right","subject":"GR-900002","location":"RID29662","values":{"DE-000001":"absent"},"quote":"Right kidney is otherwise unremarkable","span":[236,274]}
 {"observation":"obs-stone","subject":"FC-900005","location":"RID33424","values":{"DE-000001":"present","DE-000015":"unchanged"},"measurements":{"MS-900001":{"value":4,"unit":"mm"}},"quote":"stone measuring 4 mm in the upper pole of the right kidney, unchanged","span":[165,234]}

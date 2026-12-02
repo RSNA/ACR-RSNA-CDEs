@@ -74,14 +74,12 @@ Only the owner can do these, and they gate the rest.
 
 - **Review the invented clinical content.** Every typicality and specificity on the two mats, the subtype trees, and the exact-versus-close code choices (10 C2 to C8). A pass over the pleural effusion and acute pyelonephritis mats marking what is wrong turns 10 §C from unreviewed to reviewed.
 - **Certainty, property by property** (S129, S136): what a near-certain or possible flag means on a location, a severity, or a size; which report words take which flag, "likely" above all, which a differential can set against "possible"; whether a plain absence and a hedged one differ; how compound severity phrases such as "mild-to-moderate" map to the ordered values (S23).
-- **The result graph's relations:** the names of `SUPPORTS` and `ASSOCIATED_WITH` (S24, S25), of the relation joining a Findings Observation to its Impression counterpart (S133), and of the link from a finding to its interpretation or differential (S135, S139); the kinds of connection (S113, S114, S131).
-- **From the interactive lung page** ([plan](../plans/2026-11-30-lung-staging-two-planes-interactive.md)): an exception from an absent finding class ("no separate nodules in the right upper lobe" beside the mass), and where "central" pulmonary arteries is located.
+- **The result graph's relations:** the names of `SUPPORTS` and `ASSOCIATED_WITH` (S24, S25), and of the link from a finding to its interpretation or differential (S135, S139); the kinds of connection (S113, S114, S131).
 - **Raised by the consolidation of 30 November:**
   - whether her presence element keeps the values "indeterminate" and "unknown", now that a hedge is a flag on present or absent (S136);
   - whether the anatomic locations overlay is still what scope checks walk, now that RadLex 4.4 holds its classes;
   - whether emphysema is scoped to lung alone, like the nodule and mass parent;
   - whether "no pleural contact" also denies invasion of the pleura, since invasion is a kind of contact (Claude's reading);
-  - whether "consistent with" is near-certain (Claude's placement);
   - whether anything should mark normal variants, devices, and technique issues among finding classes, now that `entity_type` is gone.
 - **[07 §7](./07-relationship-family.md) questions 1 to 3**: association strength on `OCCURS_WITH`; `typicality: excluded` on a `MAY_MANIFEST_AS` edge; whether relation types carry mappings to their prior-art counterparts.
 - **The ten-exemplar-sets request** and the workflow push from the [20 August call](../../notes/working-group-call-2026-08-20-extract.md) remain outstanding.
@@ -93,7 +91,7 @@ Each item says what it breaks or proves. Take them in order unless the owner reo
 
 1. **The reviewer response plan's open steps:** certainty on every property, the RadLex change requests, the connection kinds and the anatomy zones for partly imaged regions (S108), general and specific descriptors, then updating the lung staging demonstration and regenerating its page.
 2. **The report fixtures in the current Observation shape** (step 3 of [the plan of 23 October](../plans/2026-10-23-report-patterns-from-the-basic-observation.md)): one attributes table, certainty flags, a provenance record, in the three fixtures and in `tools/render_report.py` with its tests ([15 §8](./15-the-observation.md)).
-3. **The interactive two-plane page of the lung staging report** ([plan](../plans/2026-11-30-lung-staging-two-planes-interactive.md)), paused by the owner on 30 November. When it resumes it follows the existing two-plane figure and its renderer: pointers from each Observation, attribute, and location across the rule into the Foundation Context (D28).
+3. **The interactive two-plane page of the lung staging report** ([plan](../plans/2026-11-30-lung-staging-two-planes-interactive.md)), under way on its own branch. It extends the existing two-plane figure and its renderer, section by section: pointers from each Observation, attribute, and location across the rule into the Foundation Context (D28), no arrows from the text (D38), and a "show report" modal for choosing the section (D39).
 4. **The next note to the reviewer**: remainder negation (§1), and the renames of S88 and S98, attenuation to pulmonary lesion composition and her composition to renal cyst composition.
 5. **Individual and group findings** (S89): flesh out with the owner from [the plan](../plans/2026-10-15-individual-and-group-findings.md); it connects to the group-finding entry of the book.
 6. **Patterns as an authoring guide and a lint rule** (10 S5 to S7). A page saying what a lesion, mass, process, and abnormality class looks like at a location, which elements it binds, and which relationship shape it carries; and a checker rule that flags a class named `<organ> lesion` departing from it. Nothing in the graph.

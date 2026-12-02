@@ -12,7 +12,7 @@ import requires
 requires.networkx()
 
 from foundation import load, values  # noqa: E402
-from render_report import ReportError, _arc, _mini, read_figure, read_report, render, text_pointer, validate  # noqa: E402
+from render_report import ReportError, _arc, _mini, _spread, read_figure, read_report, render, validate  # noqa: E402
 
 
 FIXTURE = Path(__file__).resolve().parents[1] / "examples" / "pyelonephritis.report.jsonl"
@@ -25,7 +25,7 @@ class ReportValidationTests(unittest.TestCase):
         cls.graph = load()
 
     def setUp(self):
-        self.report, self.contexts, self.observations, self.relations = read_report(FIXTURE)
+        self.report, self.contexts, self.observations, self.relations, self.connections, _ = read_report(FIXTURE)
 
     def validate(self):
         return validate(self.report, self.contexts, self.observations, self.relations, self.graph)
@@ -55,11 +55,16 @@ class ReportValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ReportError, "needs EXCEPT"):
             self.validate()
 
-    def test_exception_requires_absent_grouping_source(self):
+    def test_exception_requires_absent_source(self):
         exception = next(rel for rel in self.relations if rel["relation"] == "EXCEPT")
-        exception["from"] = "obs-abscess"
-        with self.assertRaisesRegex(ReportError, "absent Grouping"):
+        exception["from"] = "obs-nephrogram"
+        with self.assertRaisesRegex(ReportError, "absent observation as its source"):
             self.validate()
+
+    def test_exception_from_absent_finding_class(self):
+        self.relations.append({"relation": "EXCEPT", "from": "obs-right-hydronephrosis",
+                               "to": "obs-stone", "quote": "otherwise", "_line": 99})
+        self.validate()
 
     def test_exception_target_must_be_below_grouping_location(self):
         exception = next(rel for rel in self.relations if rel["relation"] == "EXCEPT")
@@ -87,12 +92,6 @@ class ReportValidationTests(unittest.TestCase):
             self.assertNotIn(f">{hidden}</text>", result.stdout)
             self.assertIn(view["title"], result.stdout)
 
-    def test_pointer_routes_around_an_intervening_card(self):
-        target = {"x": 42, "y": 400, "w": 350, "h": 120, "color": "#2563eb"}
-        intervening = {"x": 42, "y": 220, "w": 350, "h": 120, "color": "#dc2626"}
-        self.assertEqual(len(text_pointer(220, 180, target, [target, intervening])), 4)
-        self.assertEqual(len(text_pointer(900, 180, target, [target, intervening])), 1)
-
     def test_family_label_collision_moves_the_later_label_down(self):
         boxes = []
         _arc(100, 50, 300, 50, 95, "MAY_MANIFEST_AS", "#7c3aed", "arrow-purple",
@@ -105,7 +104,7 @@ class ReportValidationTests(unittest.TestCase):
         context_ids, _ = self.validate()
         svg = render(self.report, context_ids, self.observations, self.relations, self.graph)
         self.assertIn("part of (interim bridge)", svg)
-        report, contexts, observations, relations = read_report(FIXTURE.with_name("part-solid-nodule.report.jsonl"))
+        report, contexts, observations, relations, _, _ = read_report(FIXTURE.with_name("part-solid-nodule.report.jsonl"))
         context_ids, _ = validate(report, contexts, observations, relations, self.graph)
         nodule_svg = render(report, context_ids, observations, relations, self.graph)
         self.assertIn("attenuation = part-solid (defining)",
@@ -114,6 +113,64 @@ class ReportValidationTests(unittest.TestCase):
             anatomy_xs = re.findall(r'<g class="mini" id="m-RID[^\"]+"><rect x="([0-9.]+)"', picture)
             self.assertTrue(anatomy_xs)
             self.assertTrue(all(float(x) >= 32 for x in anatomy_xs))
+
+    def test_qualified_presence_is_drawn_as_a_flag(self):
+        context_ids, _ = self.validate()
+        svg = render(self.report, context_ids, self.observations, self.relations, self.graph)
+        self.assertIn(">near-certain</text>", svg)
+        self.assertNotIn("confidence", svg)
+
+    def test_flag_must_be_near_certain_or_possible(self):
+        self.observations[0]["certainty"] = {"DE-000001": "probable"}
+        with self.assertRaisesRegex(ReportError, "not near-certain or possible"):
+            self.validate()
+
+    def test_confidence_phrase_is_refused(self):
+        self.observations[0]["confidence"] = "consistent with"
+        with self.assertRaisesRegex(ReportError, "replaced by near-certain and possible flags"):
+            self.validate()
+
+    def test_denied_connection_to_a_structure(self):
+        text = self.report["text"]
+        quote = "No associated abscess"
+        start = text.index(quote)
+        connection = {"connection": "c-test", "kind": "contacts", "from": "obs-stone", "to": "RID58",
+                      "presence": "absent", "quote": quote, "span": [start, start + len(quote)], "_line": 99}
+        context_ids, _ = validate(self.report, self.contexts, self.observations, self.relations, self.graph, [connection])
+        svg = render(self.report, context_ids, self.observations, self.relations, self.graph, connections=[connection])
+        self.assertIn("c-test: contacts · absent", svg)
+        self.assertIn('id="m-RID58"', svg)
+        self.assertIn('marker-end="url(#arrow-connection)"', svg)
+        connection["kind"] = "touches"
+        with self.assertRaisesRegex(ReportError, "connection kind"):
+            validate(self.report, self.contexts, self.observations, self.relations, self.graph, [connection])
+
+    def test_wide_layout_puts_cards_on_a_grid_and_leaves_the_standard_alone(self):
+        context_ids, _ = self.validate()
+        standard = render(self.report, context_ids, self.observations, self.relations, self.graph)
+        wide = render(self.report, context_ids, self.observations, self.relations, self.graph, width=1900)
+        self.assertIn('width="1100"', standard)
+        self.assertIn('width="1900"', wide)
+        self.assertEqual(standard, render(self.report, context_ids, self.observations, self.relations, self.graph))
+
+    def test_observation_from_another_section_is_a_short_card_linking_there(self):
+        stone = next(obs for obs in self.observations if obs["observation"] == "obs-stone")
+        stone["stated_in"] = "Kidneys"
+        del stone["span"]
+        context_ids, _ = self.validate()
+        svg = render(self.report, context_ids, self.observations, self.relations, self.graph)
+        self.assertIn('<a href="#Kidneys">', svg)
+        self.assertIn("see Kidneys →", svg)
+        self.assertIn("presence: present", svg)
+        self.assertIn(">EXCEPT<", svg)  # a line from a card of this section to the short card stays
+        self.assertEqual(svg.count(">ASSOCIATED_WITH<"), 2)
+
+    def test_overlapping_labels_move_apart(self):
+        slots = [[100.0, 60.0, None, 0], [110.0, 60.0, None, 1], [400.0, 40.0, None, 2]]
+        _spread(slots, 1100)
+        first, second, third = slots
+        self.assertGreaterEqual(second[0] - second[1] / 2, first[0] + first[1] / 2)
+        self.assertEqual(third[0], 400.0)
 
 
 if __name__ == "__main__":

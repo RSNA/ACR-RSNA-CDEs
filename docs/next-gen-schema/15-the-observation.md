@@ -86,8 +86,8 @@ Radiologists hedge in many ways and use the words inconsistently, and what a rep
 | Flag | Report wording (Claude's placement unless marked) |
 |---|---|
 | none | No hedge ("Cholelithiasis is present", "No ascites"); "representing" ("4.0 cm …, representing mild aneurysmal dilation"); "appears" and "demonstrates", which describe rather than hedge |
-| near-certain | "consistent with", "compatible with"; "no definite", "no evidence of", "no [modality]-evident" (the owner's) |
-| possible | "suggestive of", "suggesting", "raising the possibility of", "possible", "likely" (the doubtful one), "suspicious for", "highly suspicious for" |
+| near-certain | "consistent with" and "highly suspicious for" (the owner's, S141); "compatible with"; "no definite", "no evidence of", "no [modality]-evident" (the owner's) |
+| possible | "suggestive of", "suggesting", "raising the possibility of", "possible", "likely" (the doubtful one), "suspicious for" |
 
 The sample supports "consistent with" as near-certain: when the findings say it, the impression usually drops the hedge, so "focal airspace opacity … consistent with pneumonia" becomes "Right lower lobe pneumonia". "Acute-appearing" and "chronic in appearance" describe a fracture's age, not certainty.
 
@@ -113,7 +113,7 @@ Relations in the result graph connect two Observations of the same report. They 
 |---|---|---|---|
 | `SUPPORTS` | The radiologist putting these findings together as this diagnosis | Striated nephrogram, hydronephrosis, and perinephric stranding, "consistent with pyelonephritis" | S21, S25 |
 | `ASSOCIATED_WITH` | A related Observation, including an absent one | "No associated abscess" with the pyelonephritis | S24 |
-| `EXCEPT` | The exception to a denied remainder | The stone, excepted from "Right kidney is otherwise unremarkable" | S82 |
+| `EXCEPT` | The exception to a denial: from an absent Observation to a present one at or below its location | The stone, excepted from "Right kidney is otherwise unremarkable"; the mass, excepted from "No separate nodules in the right upper lobe" | S82, S140 |
 | `HAS_COMPONENT` | A whole and its part | The part-solid nodule and its solid component | S58 |
 | (name open) | A finding stated in the Findings and stated again in the Impression: two Observations, distinct assertions, each with its own certainty, about the same thing | The mass in the Findings and "4.1 cm part-solid, spiculated right upper lobe mass" in the Impression | S133 |
 
@@ -205,10 +205,10 @@ Observation
 
 ## 8. How the current report fixtures differ
 
-The three report fixtures (`examples/*.report.jsonl`) and the result-graph blocks of the [lung staging demonstration](14-lung-staging-demonstration.md) predate S101, S104, and S136:
+The three report fixtures (`examples/*.report.jsonl`) and the result-graph blocks of the [lung staging demonstration](14-lung-staging-demonstration.md) predate S101 and S104; the fixtures follow S136, the demonstration's blocks do not yet:
 
 - They keep values (`values`, keyed by DataElement) and measurements (`measurements`, keyed by Measurement, with number and unit) in two tables, not one.
-- They carry the hedge as a phrase on the whole Observation (`"confidence": "consistent with"`; in the demonstration, `confidence "suspicious for"`), not a flag on each attribute.
+- The demonstration's blocks carry the hedge as a phrase on the whole Observation (`confidence "suspicious for"`), not a flag on each attribute. The fixtures carry flags (`"certainty": {"DE-000001": "near-certain"}` on "consistent with pyelonephritis"), and the renderer refuses the old phrase.
 - They have no provenance record.
 - They keep the quote with its character span (`quote`, `span`), which stays.
 
